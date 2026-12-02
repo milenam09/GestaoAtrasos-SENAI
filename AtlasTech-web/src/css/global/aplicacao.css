@@ -1,0 +1,259 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #172636;
+  background: #f3f5f8;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  background: #c61932;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 15px;
+  cursor: pointer;
+  min-height: 44px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #286acb;
+  outline-offset: 3px;
+}
+.logo {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+}
+.aplicacao {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+}
+.aplicacao aside {
+  background: white;
+  border-right: 1px solid #dce1e7;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.aplicacao nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.aplicacao nav a {
+  padding: 13px 12px;
+  color: #24384d;
+  text-decoration: none;
+  border-radius: 6px;
+  min-height: 44px;
+}
+.aplicacao nav a.active {
+  background: #fff0f2;
+  color: #b00022;
+  font-weight: bold;
+}
+.area {
+  padding: 30px;
+  min-width: 0;
+}
+h1 {
+  font-size: 27px;
+  margin-top: 0;
+}
+h2 {
+  font-size: 21px;
+}
+p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  margin: 10px 0;
+  color: #24384d;
+}
+input,
+select,
+textarea {
+  padding: 11px;
+  border: 1px solid #bcc6d1;
+  border-radius: 6px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  background: #fff;
+  color: #172636;
+  min-height: 44px;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.formulario {
+  max-width: 650px;
+  margin: 18px 0;
+}
+.cartao,
+details {
+  background: #fff;
+  border: 1px solid #dce1e7;
+  border-radius: 10px;
+  padding: 22px;
+  margin: 18px 0;
+  min-width: 0;
+}
+.login-real {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(140deg, #12243b, #344a63);
+  width: 100%;
+}
+.login-real .cartao {
+  width: 100%;
+  max-width: 460px;
+}
+.tabela {
+  overflow: auto;
+  border: 1px solid #dce1e7;
+  border-radius: 8px;
+  background: #fff;
+  margin: 18px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #e3e8ee;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 90px;
+}
+th {
+  background: #edf1f6;
+}
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.acao {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px;
+}
+.acao span {
+  max-width: 260px;
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+.indicadores strong {
+  font-size: 32px;
+}
+.indicadores .cartao {
+  margin: 12px 0;
+}
+.qr {
+  text-align: center;
+}
+.qr canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+[role="alert"] {
+  color: #a41129;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+small {
+  line-height: 1.5;
+}
+summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+}
+#leitor-real {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px 0;
+}
+article {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .aplicacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aplicacao aside {
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #dce1e7;
+    gap: 10px;
+  }
+  .aplicacao nav {
+    flex-direction: row;
+    overflow: auto;
+  }
+  .aplicacao nav a {
+    white-space: nowrap;
+  }
+  .aplicacao aside small {
+    display: none;
+  }
+  .area {
+    padding: 18px;
+  }
+  .cartao,
+  details {
+    padding: 16px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+}

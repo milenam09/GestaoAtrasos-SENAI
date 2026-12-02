@@ -1,0 +1,50 @@
+const BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+export function tokenAtual() {
+  return sessionStorage.getItem("atlas-token");
+}
+export async function api(path, options = {}) {
+  const headers = new Headers(options.headers);
+  const token = tokenAtual();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (options.body && !(options.body instanceof FormData))
+    headers.set("Content-Type", "application/json");
+  const r = await fetch(`${BASE}${path}`, { ...options, headers });
+  if (r.status === 401) {
+    sessionStorage.removeItem("atlas-token");
+    window.dispatchEvent(new Event("atlas-logout"));
+  }
+  if (!r.ok) {
+    const text = await r.text();
+    let message = text;
+    try {
+      const d = JSON.parse(text);
+      message =
+        d.mensagem ||
+        d.title ||
+        Object.values(d.errors || {})
+          .flat()
+          .join(" ") ||
+        "Falha na operação.";
+    } catch {
+      if (text.includes("<html"))
+        message = "A API está indisponível. Confira o endereço configurado.";
+    }
+    throw new Error(message || `Erro HTTP ${r.status}`);
+  }
+  if (options.download) return r.blob();
+  if (r.status === 204) return null;
+  const text = await r.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("A API retornou uma resposta inválida.");
+  }
+}
+export const enviar = (path, data, method = "POST") =>
+  api(path, { method, body: JSON.stringify(data) });
+export function lista(data) {
+  if (!Array.isArray(data))
+    throw new Error("A lista recebida da API é inválida.");
+  return data;
+}
