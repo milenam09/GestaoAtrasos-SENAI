@@ -13,9 +13,15 @@ namespace AtlasTech_api.Controllers;
 public class OrdensServicoController(GestaoAtrasoContext db, AcessoService acesso, OrdemServicoService ordens, AtendimentoService atendimento, TimeProvider tempo) : ControllerBase
 {
     [HttpGet("ordens-servico")]
-    public async Task<IActionResult> ListarOrdens([FromQuery, Range(1, 100000)] int pagina = 1)
+    public async Task<IActionResult> ListarOrdens([FromQuery, Range(1, 100000)] int pagina = 1, string? status = null)
     {
         var q = acesso.Ordens(User).AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (status is not ("Aberta" or "Em atendimento" or "Aguardando família" or "Concluída"))
+                return BadRequest(new { mensagem = "Status de ordem de serviço inválido." });
+            q = q.Where(o => o.Status == status);
+        }
         return Ok(new { total = await q.CountAsync(), items = await (
             from o in q
             join u in db.Usuarios on o.AlunoId equals u.IdUsuario

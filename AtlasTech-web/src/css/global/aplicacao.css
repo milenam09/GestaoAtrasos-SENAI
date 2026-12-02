@@ -139,7 +139,8 @@ details {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: linear-gradient(140deg, #12243b, #344a63);
+  background: #071725 url('../../assets/fundo-login.jpg') center center / cover no-repeat;
+  min-height: 100svh;
   width: 100%;
 }
 .login-real .cartao {

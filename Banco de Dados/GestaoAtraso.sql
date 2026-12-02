@@ -45,6 +45,8 @@ GO
 CREATE TABLE [Turma] (
     [id_turma] int NOT NULL IDENTITY,
     [ModeloEnsinoId] int NOT NULL,
+    [Sala] nvarchar(80) NULL,
+    [Capacidade] int NULL,
     [curso] nvarchar(100) NOT NULL,
     [periodo] nvarchar(30) NOT NULL,
     [turno] nvarchar(20) NOT NULL,
@@ -178,6 +180,11 @@ CREATE TABLE [OrdensServico] (
     [RetornoProfessor] nvarchar(2000) NOT NULL,
     [CienciaProfessorEm] datetimeoffset NULL,
     [CienciaProfessorId] int NULL,
+    [Prioridade] nvarchar(10) NULL,
+    [TipoOcorrencia] nvarchar(80) NULL,
+    [DataOcorrencia] date NULL,
+    [Observacoes] nvarchar(500) NULL,
+    [ProfessorResponsavelId] int NULL,
     [Automatica] bit NOT NULL,
     [Versao] rowversion NOT NULL,
     CONSTRAINT [PK_OrdensServico] PRIMARY KEY ([Id]),
@@ -185,7 +192,8 @@ CREATE TABLE [OrdensServico] (
     CONSTRAINT [FK_OrdensServico_Matricula_MatriculaId] FOREIGN KEY ([MatriculaId]) REFERENCES [Matricula] ([Id]),
     CONSTRAINT [FK_OrdensServico_Usuario_AbertaPorId] FOREIGN KEY ([AbertaPorId]) REFERENCES [Usuario] ([id_usuario]),
     CONSTRAINT [FK_OrdensServico_Usuario_AlunoId] FOREIGN KEY ([AlunoId]) REFERENCES [Usuario] ([id_usuario]),
-    CONSTRAINT [FK_OrdensServico_Usuario_CienciaProfessorId] FOREIGN KEY ([CienciaProfessorId]) REFERENCES [Usuario] ([id_usuario])
+    CONSTRAINT [FK_OrdensServico_Usuario_CienciaProfessorId] FOREIGN KEY ([CienciaProfessorId]) REFERENCES [Usuario] ([id_usuario]),
+    CONSTRAINT [FK_OrdensServico_Usuario_ProfessorResponsavelId] FOREIGN KEY ([ProfessorResponsavelId]) REFERENCES [Usuario] ([id_usuario])
 );
 GO
 
@@ -351,6 +359,10 @@ GO
 
 
 CREATE INDEX [IX_OrdensServico_MatriculaId] ON [OrdensServico] ([MatriculaId]);
+GO
+
+
+CREATE INDEX [IX_OrdensServico_ProfessorResponsavelId] ON [OrdensServico] ([ProfessorResponsavelId]);
 GO
 
 

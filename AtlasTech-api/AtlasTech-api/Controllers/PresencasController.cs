@@ -17,9 +17,15 @@ public class PresencasController(GestaoAtrasoContext db, AcessoService acesso, C
     [HttpPost("chegadas"), Authorize(Roles = Perfis.Aluno)]
     public async Task<IActionResult> Chegar(ChegadaRequest r) => Ok(await chegada.Registrar(User, r.Token, r.Motivo));
     [HttpGet("presencas")]
-    public async Task<IActionResult> Presencas([FromQuery, Range(1, 100000)] int pagina = 1)
+    public async Task<IActionResult> Presencas([FromQuery, Range(1, 100000)] int pagina = 1, string? tipo = null)
     {
         var q = acesso.Presencas(User).AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(tipo))
+        {
+            if (tipo is not ("Pontual" or "Atraso" or "Falta"))
+                return BadRequest(new { mensagem = "Tipo de presença inválido." });
+            q = q.Where(p => p.Tipo == tipo);
+        }
         var total = await q.CountAsync();
         var items = await (
             from p in q
@@ -57,6 +63,13 @@ public class PresencasController(GestaoAtrasoContext db, AcessoService acesso, C
         return Ok(new { ativos = await recorrencia.Pontos(alunoId).Where(p => permitidas.Contains(p.Id)).CountAsync(), limite = 3 });
     }
 
+    [HttpPut("presencas/{id:int}/motivo"), Authorize(Roles=Perfis.Aluno)]
+    public async Task<IActionResult> Motivo(int id, MotivoRequest r)
+    {
+        var p=await acesso.Presencas(User).SingleOrDefaultAsync(p=>p.Id==id);
+        if(p==null)return NotFound();
+        p.Motivo=r.Motivo;await db.SaveChangesAsync();return NoContent();
+    }
     [HttpPut("presencas/{id:int}/liberacao"), Authorize(Roles = Perfis.Equipe)]
     public async Task<IActionResult> Liberar(int id, LiberacaoRequest r)
     {

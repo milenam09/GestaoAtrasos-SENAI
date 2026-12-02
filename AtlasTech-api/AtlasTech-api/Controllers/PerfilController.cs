@@ -13,7 +13,7 @@ public class PerfilController(GestaoAtrasoContext db) : ControllerBase
     public async Task<IActionResult> Obter()
     {
         var id = AcessoService.Id(User);
-        return Ok(await db.Usuarios.Where(u => u.IdUsuario == id).Select(u => new { u.IdUsuario, u.Nome, u.Email }).SingleAsync());
+        return Ok(await db.Usuarios.Where(u => u.IdUsuario == id).Select(u => new { u.IdUsuario, u.Nome, u.Email, u.DataNascimento }).SingleAsync());
     }
 
     [HttpPut]

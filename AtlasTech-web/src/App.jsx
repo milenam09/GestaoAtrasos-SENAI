@@ -1,19 +1,38 @@
+import GestorLayout from "./features/gestor/GestorLayout.jsx";
+import InicioGestor from "./features/gestor/InicioGestor.jsx";
+import OrdensGestor from "./features/gestor/OrdensGestor.jsx";
+import TurmasGestor from "./features/gestor/TurmasGestor.jsx";
+import NovaTurmaGestor from "./features/gestor/NovaTurmaGestor.jsx";
+import NovaOrdemGestor from "./features/gestor/NovaOrdemGestor.jsx";
+import ProfessorLayout from "./features/professor/ProfessorLayout.jsx";
+import InicioProfessor from "./features/professor/InicioProfessor.jsx";
+import AcolhimentosProfessor from "./features/professor/AcolhimentosProfessor.jsx";
+import TurmasProfessor from "./features/professor/TurmasProfessor.jsx";
+import AlunosProfessor from "./features/professor/AlunosProfessor.jsx";
+import RelatoriosProfessor from "./features/professor/RelatoriosProfessor.jsx";
+import PerfilProfessor from "./features/professor/PerfilProfessor.jsx";
+import AlunoLayout from "./features/aluno/AlunoLayout.jsx";
+import InicioAluno from "./features/aluno/InicioAluno.jsx";
+import AtrasosAluno from "./features/aluno/AtrasosAluno.jsx";
+import OcorrenciasAluno from "./features/aluno/OcorrenciasAluno.jsx";
+import DocumentosAluno from "./features/aluno/DocumentosAluno.jsx";
+import PerfilAluno from "./features/aluno/PerfilAluno.jsx";
+import FormularioAtraso from "./features/aluno/FormularioAtraso.jsx";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, ProtectedRoute } from "./features/auth/Auth.jsx";
 import { useAuth, inicioPerfil } from "./features/auth/useAuth.js";
 import Login from "./features/auth/Login.jsx";
-import Layout from "./features/shared/Layout.jsx";
-import Dashboard from "./features/indicadores/Dashboard.jsx";
+
 import Presencas from "./features/presencas/Presencas.jsx";
-const Chegada = lazy(() => import("./features/presencas/Chegada.jsx"));
+const Chegada = lazy(() => import("./features/aluno/LerQrAluno.jsx"));
 const QrCode = lazy(() => import("./features/presencas/QrCode.jsx"));
-import Ordens from "./features/atendimentos/Ordens.jsx";
+
 import Documentos from "./features/atendimentos/Documentos.jsx";
 import Aulas from "./features/turmas/Aulas.jsx";
-import Turmas from "./features/turmas/Turmas.jsx";
+
 import Usuarios from "./features/identidade/Usuarios.jsx";
-import Perfil from "./features/identidade/Perfil.jsx";
+
 import "./css/global/aplicacao.css";
 function Inicio() {
   const { usuario, carregando } = useAuth();
@@ -41,22 +60,100 @@ export default function App() {
               ["admin", "Administrador"],
             ].map(([base, perfil]) => (
               <Route key={base} element={<ProtectedRoute perfis={[perfil]} />}>
-                <Route path={`/${base}`} element={<Layout />}>
+                <Route
+                  path={`/${base}`}
+                  element={
+                    perfil === "Aluno" ? (
+                      <AlunoLayout />
+                    ) : perfil === "Professor" ? (
+                      <ProfessorLayout />
+                    ) : (
+                      <GestorLayout />
+                    )
+                  }
+                >
                   <Route index element={<Navigate to="inicio" replace />} />
-                  <Route path="inicio" element={<Dashboard />} />
-                  <Route path="presencas" element={<Presencas />} />
+                  <Route
+                    path="inicio"
+                    element={
+                      perfil === "Aluno" ? (
+                        <InicioAluno />
+                      ) : perfil === "Professor" ? (
+                        <InicioProfessor />
+                      ) : (
+                        <InicioGestor />
+                      )
+                    }
+                  />
+                  <Route
+                    path="presencas"
+                    element={
+                      perfil === "Aluno" ? <AtrasosAluno /> : <Presencas />
+                    }
+                  />
                   <Route
                     path="atrasos"
                     element={<Navigate to="../presencas" replace />}
                   />
-                  <Route path="ocorrencias" element={<Ordens />} />
-                  <Route path="documentos" element={<Documentos />} />
+                  <Route
+                    path="ocorrencias"
+                    element={
+                      perfil === "Aluno" ? (
+                        <OcorrenciasAluno />
+                      ) : perfil === "Professor" ? (
+                        <AcolhimentosProfessor />
+                      ) : (
+                        <OrdensGestor />
+                      )
+                    }
+                  />
+                  <Route
+                    path="documentos"
+                    element={
+                      perfil === "Aluno" ? <DocumentosAluno /> : <Documentos />
+                    }
+                  />
                   <Route
                     path="atestados"
                     element={<Navigate to="../documentos" replace />}
                   />
                   <Route path="aulas" element={<Aulas />} />
-                  <Route path="perfil" element={<Perfil />} />
+                  {perfil === "Professor" && (
+                    <>
+                      <Route path="turmas" element={<TurmasProfessor />} />
+                      <Route
+                        path="turmas/:turmaId"
+                        element={<AlunosProfessor />}
+                      />
+                      <Route path="alunos" element={<AlunosProfessor />} />
+                      <Route
+                        path="relatorios"
+                        element={<RelatoriosProfessor />}
+                      />
+                      <Route
+                        path="acolhimentos"
+                        element={<Navigate to="../ocorrencias" replace />}
+                      />
+                    </>
+                  )}
+                  {perfil === "Aluno" && (
+                    <Route
+                      path="registrar-atraso"
+                      element={<FormularioAtraso />}
+                    />
+                  )}
+                  <Route
+                    path="perfil"
+                    element={
+                      perfil === "Aluno" ? (
+                        <PerfilAluno />
+                      ) : perfil === "Professor" ? (
+                        <PerfilProfessor />
+                      ) : (
+                        <PerfilProfessor gestor />
+                      )
+                    }
+                  />
                   {perfil === "Aluno" && (
                     <Route path="registrar-chegada" element={<Chegada />} />
                   )}
@@ -67,7 +164,37 @@ export default function App() {
                       />
                     }
                   >
-                    <Route path="turmas" element={<Turmas />} />
+                    <Route path="turmas" element={<TurmasGestor />} />
+                    <Route path="turmas/nova" element={<NovaTurmaGestor />} />
+                    <Route
+                      path="turmas/:turmaId"
+                      element={
+                        <AlunosProfessor endpoint="/gestao/alunos" gestor />
+                      }
+                    />
+                    <Route
+                      path="alunos"
+                      element={
+                        <AlunosProfessor endpoint="/gestao/alunos" gestor />
+                      }
+                    />
+                    <Route
+                      path="relatorios"
+                      element={
+                        <RelatoriosProfessor
+                          endpoint="/gestao/relatorios"
+                          gestor
+                        />
+                      }
+                    />
+                    <Route
+                      path="ocorrencias/nova"
+                      element={<NovaOrdemGestor />}
+                    />
+                    <Route
+                      path="acolhimentos"
+                      element={<Navigate to="../ocorrencias" replace />}
+                    />
                     <Route path="qrcode" element={<QrCode />} />
                   </Route>
                   <Route

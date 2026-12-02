@@ -4,7 +4,7 @@ import { Consulta, Tabela, Formulario, Campo, Acao } from "../shared/UI.jsx";
 import { dataHora } from "../shared/datas.js";
 import { useAuth } from "../auth/useAuth.js";
 import { enviar } from "../../services/api.js";
-function Detalhe({ id, atualizar }) {
+export function Detalhe({ id, atualizar }) {
   const q = useConsulta(`/ordens-servico/${id}`, true);
   const { usuario } = useAuth();
   const aqv = ["AQV", "Coordenação"].includes(usuario.perfil);
@@ -32,6 +32,22 @@ function Detalhe({ id, atualizar }) {
               OS #{o.id} · {o.status}
             </h2>
             <p>{o.motivo}</p>
+            {o.prioridade && <p>Prioridade: {o.prioridade}</p>}
+            {o.tipoOcorrencia && <p>Tipo: {o.tipoOcorrencia}</p>}
+            {o.dataOcorrencia && (
+              <p>
+                Data da ocorrência:{" "}
+                {new Date(o.dataOcorrencia + "T12:00:00").toLocaleDateString(
+                  "pt-BR",
+                )}
+              </p>
+            )}
+            {o.observacoes && (
+              <>
+                <h3>Observações compartilhadas</h3>
+                <p>{o.observacoes}</p>
+              </>
+            )}
             <h3>Parecer ao professor</h3>
             <p>{o.retornoProfessor || "Aguardando atendimento."}</p>
             {usuario.perfil === "Professor" &&

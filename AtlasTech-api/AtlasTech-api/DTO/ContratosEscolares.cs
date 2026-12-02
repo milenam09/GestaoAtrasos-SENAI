@@ -13,3 +13,4 @@ public record OrdemRequest(int MatriculaId, [Required, MaxLength(500)] string Mo
 public record AtendimentoRequest([Required] string Status, [MaxLength(2000)] string RetornoProfessor, [MaxLength(4000)] string? NotaSigilosa, [Required] byte[] Versao);
 public record AnaliseRequest(bool Aprovar, [Required] byte[] Versao);
 public record ModeloTurmaRequest(int ModeloEnsinoId);
+public record MotivoRequest([Required, MaxLength(500)] string Motivo);

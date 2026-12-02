@@ -97,4 +97,4 @@ npm run check:sources
 
 Os testes criam banco com nome aleatório `AtlasTech_Test_*`, aplicam o SQL completo e removem apenas esse banco e seus arquivos temporários ao terminar. Cobrem expiração/adulteração/revogação de QR, outra turma, idempotência, concorrência, falta, pontos alternados, políticas idênticas de modelos, OS única e novo ciclo, aprovação, anexo sigiloso, RBAC, ciência, invalidação de tokens, seed e atualização legada. Leitura física da câmera e configuração de HTTPS devem ser conferidas no dispositivo de uso.
 
-Os exports do Figma e registros de consolidação permanecem em `AtlasTech-web/figma` e `docs` como referências. O scaffold está documentado junto ao `.csproj`; não sobrescreva os mapeamentos de domínio com geração automática.
+Os exports do Figma e registros de consolidação permanecem em `AtlasTech-web/figma` e `docs` como referências. O comando direto de scaffold para o LocalDB deste computador está em `AtlasTech-api/AtlasTech-api/SCAFFOLD.md`.

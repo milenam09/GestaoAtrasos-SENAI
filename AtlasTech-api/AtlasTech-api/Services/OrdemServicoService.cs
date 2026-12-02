@@ -6,9 +6,10 @@ using Microsoft.EntityFrameworkCore;
 namespace AtlasTech_api.Services;
 public class OrdemServicoService(GestaoAtrasoContext db, AcessoService acesso, TimeProvider tempo)
 {
-    public async Task<OrdemServico> Abrir(ClaimsPrincipal u, int matriculaId, string motivo)
+    public async Task<OrdemServico> Abrir(ClaimsPrincipal u, int matriculaId, string motivo, DetalhesAberturaOS? detalhes = null)
     {
         var m = await acesso.ExigirMatricula(u, matriculaId);
+        if(detalhes?.ProfessorResponsavelId is int professor && !await db.ProfessoresTurmas.AnyAsync(p=>p.TurmaId==m.TurmaId&&p.ProfessorId==professor)) throw new RegraException(400,"O professor deve estar vinculado à turma selecionada.");
         await using var tx = await db.Database.BeginTransactionAsync();
         await TravaBanco.Aluno(db, m.AlunoId);
         var aberta = await db.OrdensServico.SingleOrDefaultAsync(o => o.AlunoId == m.AlunoId && o.Status != "Concluída");
@@ -16,6 +17,7 @@ public class OrdemServicoService(GestaoAtrasoContext db, AcessoService acesso, T
         {
             if (!await acesso.Ordens(u).AnyAsync(o => o.Id == aberta.Id))
                 throw new RegraException(409, "O aluno já possui encaminhamento em atendimento pela equipe responsável.");
+            if (detalhes != null) throw new RegraException(409, "O aluno já possui uma OS aberta. Consulte o acolhimento existente.");
             return aberta;
         }
         var os = new OrdemServico
@@ -24,6 +26,7 @@ public class OrdemServicoService(GestaoAtrasoContext db, AcessoService acesso, T
             MatriculaId = m.Id,
             AbertaPorId = AcessoService.Id(u),
             AbertaEm = tempo.GetUtcNow(),
+            Prioridade=detalhes?.Prioridade, TipoOcorrencia=detalhes?.TipoOcorrencia, DataOcorrencia=detalhes?.DataOcorrencia, Observacoes=detalhes?.Observacoes, ProfessorResponsavelId=detalhes?.ProfessorResponsavelId,
             Motivo = motivo
         };
         db.OrdensServico.Add(os);

@@ -5,6 +5,8 @@ namespace AtlasTech_api.Models;
 public partial class Turma
 {
     public int ModeloEnsinoId { get; set; }
+    [System.ComponentModel.DataAnnotations.MaxLength(80)] public string? Sala { get; set; }
+    public int? Capacidade { get; set; }
 }
 
 public partial class GestaoAtrasoContext
@@ -59,6 +61,7 @@ public partial class GestaoAtrasoContext
         b.Entity<OrdemServico>().HasOne<Usuario>().WithMany().HasForeignKey(x => x.AlunoId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<OrdemServico>().HasIndex(x => x.AlunoId).IsUnique().HasFilter("[Status] <> N'Concluída'");
         b.Entity<OrdemServico>().Property(x => x.Versao).IsRowVersion();
+        b.Entity<OrdemServico>().HasOne<Usuario>().WithMany().HasForeignKey(x=>x.ProfessorResponsavelId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<OrdemServico>().ToTable("OrdensServico", t => t.HasCheckConstraint("CK_OS_Status", "[Status] IN (N'Aberta',N'Em atendimento',N'Aguardando família',N'Concluída')"));
         b.Entity<OrdemServico>().HasOne<Matricula>().WithMany().HasForeignKey(x => x.MatriculaId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<OrdemServico>().HasOne<Usuario>().WithMany().HasForeignKey(x => x.AbertaPorId).OnDelete(DeleteBehavior.NoAction);

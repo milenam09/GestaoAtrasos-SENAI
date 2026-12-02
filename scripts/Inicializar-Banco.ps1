@@ -20,13 +20,13 @@ try{
  $hash=[Convert]::ToBase64String($salt)+':'+[Convert]::ToBase64String($passwordHash)
  if($Upgrade){$script=Join-Path $repoRoot 'Banco de Dados/AtualizarLegado.sql'}
  else{
-  sqlcmd -S $Server -E -C -b -Q "CREATE DATABASE [$DatabaseName]"
+  sqlcmd -I -S $Server -E -C -b -Q "CREATE DATABASE [$DatabaseName]"
   if($LASTEXITCODE -ne 0){throw 'Banco já existe ou não pôde ser criado. Para atualizar use -Upgrade.'}
   $script=Join-Path $repoRoot 'Banco de Dados/GestaoAtraso.sql'
  }
- sqlcmd -S $Server -E -C -b -f 65001 -d $DatabaseName -i $script
+ sqlcmd -I -S $Server -E -C -b -f 65001 -d $DatabaseName -i $script
  if($LASTEXITCODE -ne 0){throw 'Falha ao aplicar schema. Confira o diagnóstico SQL.'}
- sqlcmd -S $Server -E -C -b -f 65001 -d $DatabaseName -i (Join-Path $repoRoot 'Banco de Dados/Seed.sql') -v "AdminEmail=$AdminEmail" "AdminPasswordHash=$hash"
+ sqlcmd -I -S $Server -E -C -b -f 65001 -d $DatabaseName -i (Join-Path $repoRoot 'Banco de Dados/Seed.sql') -v "AdminEmail=$AdminEmail" "AdminPasswordHash=$hash"
  if($LASTEXITCODE -ne 0){throw 'Falha no seed.'}
 dotnet user-secrets set 'ConnectionStrings:ConexaoBanco' $connection --project $project | Out-Null
 if(-not $Upgrade){

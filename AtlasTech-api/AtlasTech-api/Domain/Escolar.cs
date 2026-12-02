@@ -110,6 +110,11 @@ public class OrdemServico
     public string RetornoProfessor { get; set; } = "";
     public DateTimeOffset? CienciaProfessorEm { get; set; }
     public int? CienciaProfessorId { get; set; }
+    [MaxLength(10)] public string? Prioridade { get; set; }
+    [MaxLength(80)] public string? TipoOcorrencia { get; set; }
+    public DateOnly? DataOcorrencia { get; set; }
+    [MaxLength(500)] public string? Observacoes { get; set; }
+    public int? ProfessorResponsavelId { get; set; }
     public bool Automatica { get; set; }
     public byte[] Versao { get; set; } = [];
 }
@@ -162,3 +167,5 @@ public class Documento
     public DateTimeOffset? AnalisadoEm { get; set; }
     public byte[] Versao { get; set; } = [];
 }
+
+public record DetalhesAberturaOS(string? Prioridade,string? TipoOcorrencia,DateOnly? DataOcorrencia,string? Observacoes,int? ProfessorResponsavelId);

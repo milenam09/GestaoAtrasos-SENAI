@@ -1,0 +1,1011 @@
+.professor-area {
+  background: #f6f8fb !important;
+  padding: 32px 84px 36px;
+  min-height: 100dvh;
+}
+.professor-area h1 {
+  font-size: 25px;
+}
+.professor-area h2 {
+  font-size: 20px;
+}
+.professor-area p {
+  line-height: 1.5;
+}
+.professor-header {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  margin-bottom: 40px;
+}
+.professor-header > a {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.professor-header p {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 3px 0;
+}
+.professor-boas-vindas {
+  margin-bottom: 12px;
+}
+.professor-boas-vindas h1 {
+  font-size: 25px;
+}
+.professor-boas-vindas p {
+  font-size: 19px;
+  font-weight: 600;
+  margin: 2px 0;
+}
+.professor-inicio-painel {
+  border: 1px solid #a1a8b1;
+  border-radius: 5px;
+  padding: 22px 20px;
+}
+.professor-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+.professor-indicador {
+  border: 1px solid #8e9aaa;
+  border-radius: 3px;
+  background: white;
+  text-align: center;
+  padding: 22px 14px;
+  min-height: 166px;
+}
+.professor-indicador h3 {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.professor-indicador strong {
+  display: block;
+  color: black;
+  font-size: 38px;
+  line-height: 1.3;
+  margin: 13px 0;
+}
+.professor-indicador p {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 9px 0 0;
+}
+.professor-indicador.vermelho {
+  background: #fce8e9;
+  color: #c84f5a;
+  border-color: #d4828b;
+}
+.professor-indicador.amarelo {
+  background: #fff5d4;
+  color: #c36e1b;
+  border-color: #c5aa7b;
+}
+.professor-indicador.roxo {
+  background: #fbf1ff;
+  color: #ae51e3;
+  border-color: #ce8ef5;
+}
+.professor-indicador.verde {
+  background: #e2f9ef;
+  color: #418762;
+  border-color: #6baa8b;
+}
+.professor-inicio-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 68px;
+}
+.professor-quadro {
+  border: 1px solid #a3a6ac;
+  border-radius: 8px;
+  background: white;
+  padding: 18px;
+  min-width: 0;
+}
+.professor-quadro > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.professor-quadro > header h2 {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.professor-quadro > header > a {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.professor-turmas-lista {
+  display: grid;
+  gap: 32px;
+  margin: 32px 0 25px;
+}
+.professor-turmas-lista > a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.professor-sigla {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #eff9fc;
+  font-size: 20px;
+  font-weight: 700;
+}
+.professor-turmas-lista strong {
+  font-size: 13px;
+  display: block;
+}
+.professor-turmas-lista small {
+  font-size: 10px;
+  display: block;
+  margin-top: 7px;
+  font-weight: 600;
+}
+.professor-turmas-lista b,
+.professor-ranking b {
+  background: #ed0011;
+  color: white;
+  border-radius: 7px;
+  font-size: 10px;
+  padding: 11px 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.professor-ranking {
+  display: grid;
+  gap: 25px;
+  margin-top: 32px;
+}
+.professor-ranking > a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  min-height: 40px;
+}
+.professor-ranking > a > span,
+.professor-posicao {
+  border-radius: 50%;
+  background: #eff8fb;
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.professor-ranking strong {
+  flex: 1;
+  font-size: 12px;
+}
+.professor-ranking small {
+  font-size: 11px;
+}
+.professor-ranking b {
+  font-size: 11px;
+  margin-left: 0;
+}
+.professor-alerta {
+  margin-top: 60px;
+  background: white;
+  border: 1px solid #a3a6ac;
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.professor-alerta > svg {
+  color: red;
+  flex-shrink: 0;
+}
+.professor-alerta strong {
+  font-size: 19px;
+}
+.professor-alerta p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.professor-alerta > span {
+  margin-left: auto;
+  color: red;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.professor-vazio {
+  padding: 32px 12px;
+  text-align: center;
+  color: #627285;
+  font-size: 15px;
+}
+.professor-inicio-colunas > .professor-quadro {
+  min-height: 430px;
+}
+.professor-filtros {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.professor-busca {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+.professor-busca > svg {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.professor-busca input {
+  padding-left: 40px;
+  border-color: #9aabbc;
+  background: #f7f8fa;
+  height: 50px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.professor-filtros > select {
+  width: 23%;
+  border-color: #9aabbc;
+  background: #f7f8fa;
+  font-size: 14px;
+  font-weight: 600;
+  height: 50px;
+}
+.professor-filtros > button {
+  white-space: nowrap;
+  font-size: 16px;
+  min-height: 50px;
+  padding: 10px 16px;
+}
+.professor-area .tabela {
+  background: #f7f7f7;
+  border-color: #8092a6;
+  border-radius: 2px;
+}
+.professor-area th {
+  font-size: 16px;
+  padding: 26px 10px;
+  background: #f7f7f7;
+  line-height: 1.4;
+}
+.professor-area td {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 22px 10px;
+  min-height: 95px;
+  line-height: 1.5;
+}
+.professor-area th,
+.professor-area td {
+  border-color: #8c9aae;
+}
+.professor-tabela-profunda > .tabela {
+  min-height: 610px;
+}
+.professor-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 18px;
+  border-radius: 25px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.professor-badge.vermelho {
+  background: #ffe1e3;
+  color: #d4474e;
+  border-radius: 7px;
+}
+.professor-badge.amarelo {
+  background: #fff4c4;
+  color: #b67b27;
+  border-radius: 7px;
+}
+.professor-badge.verde {
+  background: #cef9e5;
+  color: #55a67d;
+}
+.professor-badge.azul {
+  background: #d9e9ff;
+  color: #7199d1;
+}
+.professor-badge.cinza {
+  background: #e1e4eb;
+  color: #94a0b4;
+}
+.professor-paginacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 12px;
+  color: #71879b;
+  font-weight: 600;
+  font-size: 18px;
+}
+.professor-paginacao > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.professor-paginacao button {
+  min-width: 38px;
+  min-height: 40px;
+  padding: 3px 10px !important;
+  color: #72889b !important;
+  background: #eef3f8 !important;
+  border: 1px solid #d4dce4;
+  border-radius: 6px;
+  font-size: 19px;
+  font-weight: 400;
+}
+.professor-paginacao button.atual {
+  background: #ed0011 !important;
+  color: white !important;
+  border-color: #ed0011;
+}
+.professor-acoes-celula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.professor-area button.professor-ver {
+  background: transparent;
+  color: black;
+  padding: 3px;
+  min-width: 34px;
+  min-height: 40px;
+}
+.professor-opcoes {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+.professor-opcoes summary {
+  font-size: 24px;
+  padding: 0 5px;
+  min-height: 40px;
+  list-style: none;
+}
+.professor-opcoes > button {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 2;
+  white-space: nowrap;
+}
+.professor-filtros-turmas .professor-busca {
+  max-width: 360px;
+  margin-right: auto;
+}
+.professor-tabela-turmas th,
+.professor-tabela-alunos th {
+  background: #dcecff;
+}
+.professor-tabela-turmas td {
+  font-size: 18px;
+  padding: 26px 12px;
+  height: 104px;
+}
+.professor-tabela-turmas th {
+  font-size: 17px;
+}
+.professor-contagem {
+  color: #d44b52;
+  background: #ffe3e5;
+  border-radius: 25px;
+  min-width: 50px;
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.professor-contagem.sem-atraso {
+  color: #368a65;
+  background: #d5f8e8;
+}
+.professor-botao-pill {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: #ed0011;
+  color: white !important;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 15px;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.professor-tabela-alunos {
+  border: 1px solid #9baabd;
+  padding: 0 0 40px;
+  min-height: 550px;
+}
+.professor-tabela-alunos .tabela {
+  border: 0;
+}
+.professor-tabela-alunos td {
+  font-size: 14px;
+  padding: 18px 10px;
+  height: 85px;
+}
+.professor-aluno-nome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: #6d8194;
+}
+.professor-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #674b31;
+  font-size: 11px;
+  font-weight: 500;
+}
+.professor-frequencia-controles {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+.professor-frequencia-controles label {
+  font-size: 13px;
+  min-width: 190px;
+  font-weight: 600;
+}
+.professor-frequencia-controles p {
+  font-size: 14px;
+}
+.professor-relatorio-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: -18px;
+  margin-bottom: 36px;
+}
+.professor-relatorio-toolbar select {
+  max-width: 240px;
+  background: white;
+  min-height: 45px;
+}
+.professor-relatorio-toolbar button {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.professor-relatorio-cards {
+  gap: 18px;
+}
+.professor-relatorio-cards .professor-indicador {
+  border-radius: 0;
+  min-height: 160px;
+  padding: 18px 8px;
+}
+.professor-relatorio-cards h3 {
+  font-size: 11px;
+}
+.professor-relatorio-cards strong {
+  font-size: 42px;
+  line-height: 1;
+  margin: 12px 0;
+}
+.professor-relatorio-cards p {
+  font-size: 11px;
+}
+.professor-relatorio-status {
+  color: #ee0011;
+  text-align: right;
+  margin: 28px 0 8px !important;
+  font-size: 15px;
+  font-weight: 500;
+}
+.professor-graficos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.professor-graficos .professor-quadro {
+  border-radius: 0;
+  min-height: 345px;
+  padding: 15px;
+}
+.professor-graficos h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+.professor-barras {
+  height: 260px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 18px;
+  padding: 10px 12px 22px;
+  border-bottom: 1px solid #bdc3cb;
+}
+.professor-barras > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.professor-barras i {
+  display: block;
+  width: 100%;
+  max-width: 80px;
+  border-radius: 7px 7px 0 0;
+  min-height: 8px;
+}
+.professor-barras span {
+  margin-top: 7px;
+  font-size: 11px;
+}
+.professor-barras strong {
+  margin-bottom: 6px;
+}
+.professor-donut-area {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 260px;
+}
+.professor-donut {
+  width: 170px;
+  height: 170px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.professor-donut > div {
+  border-radius: 50%;
+  width: 90px;
+  height: 90px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.professor-donut strong {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.professor-donut small {
+  font-size: 11px;
+}
+.professor-donut-area ul {
+  padding: 0;
+  list-style: none;
+  flex: 1;
+  min-width: 0;
+}
+.professor-donut-area li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #757f87;
+  margin: 15px 0;
+}
+.professor-donut-area li > i {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.professor-donut-area li > span {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.professor-contato {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 12px;
+  background: white;
+  border: 1px solid #a3a6ac;
+  margin-top: 24px;
+  min-height: 85px;
+}
+.professor-contato > svg {
+  color: #ed0011;
+  flex-shrink: 0;
+}
+.professor-contato p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+  font-weight: 500;
+}
+.professor-contato strong {
+  font-size: 13px;
+}
+.professor-contato button {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 8px 20px;
+  white-space: nowrap;
+}
+.professor-perfil {
+  border-radius: 0;
+  padding: 0 0 25px;
+  min-height: 760px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+.professor-perfil > header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #a3a6ac;
+  background: #f7f7f7;
+  padding: 15px 8px;
+}
+.professor-foto {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #5b7284;
+  color: #152e42;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.professor-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.professor-perfil header h2 {
+  font-size: 20px;
+}
+.professor-perfil header p {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 3px 0;
+}
+.professor-perfil header button {
+  margin-left: auto;
+  font-size: 12px;
+  border-radius: 3px;
+  padding: 8px 12px;
+}
+.professor-perfil-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 32px 0;
+}
+.professor-perfil-colunas > section {
+  background: #f7f7f7;
+  border: 1px solid #b4bbc2;
+  padding: 15px;
+  min-height: 250px;
+}
+.professor-perfil-colunas h2 {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+.professor-perfil dl {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+.professor-perfil dl > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+.professor-perfil dl svg {
+  color: red;
+  flex-shrink: 0;
+}
+.professor-perfil dd {
+  margin: 3px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.professor-perfil > .professor-contato {
+  margin: auto 0 0;
+  border-bottom: 0;
+  border-left: 0;
+  border-right: 0;
+}
+.professor-editar-perfil {
+  margin-top: 20px;
+}
+@media (max-width: 1250px) {
+  .professor-area {
+    padding: 28px 40px;
+  }
+  .professor-cards {
+    gap: 15px;
+  }
+  .professor-indicador {
+    padding: 16px 10px;
+  }
+  .professor-indicador h3 {
+    font-size: 12px;
+  }
+  .professor-turmas-lista > a {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .professor-sigla {
+    width: 65px;
+  }
+  .professor-ranking > a {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .professor-quadro > header {
+    flex-wrap: wrap;
+  }
+  .professor-filtros {
+    gap: 12px;
+  }
+  .professor-filtros > select {
+    width: 21%;
+  }
+  .professor-donut-area {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .professor-donut-area ul {
+    width: 100%;
+  }
+  .professor-graficos .professor-quadro {
+    min-height: 370px;
+  }
+  .professor-area table {
+    min-width: 760px;
+  }
+  .professor-paginacao {
+    font-size: 14px;
+  }
+  .professor-paginacao > div {
+    gap: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .professor-area {
+    padding: 24px;
+  }
+  .professor-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .professor-inicio-colunas {
+    grid-template-columns: 1fr;
+    margin-top: 30px;
+  }
+  .professor-inicio-colunas > .professor-quadro {
+    min-height: 280px;
+  }
+  .professor-alerta {
+    margin-top: 30px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .professor-alerta > span {
+    margin-left: 0;
+  }
+  .professor-boas-vindas p,
+  .professor-header p {
+    font-size: 15px;
+  }
+  .professor-filtros {
+    flex-wrap: wrap;
+  }
+  .professor-busca {
+    flex-basis: 100%;
+  }
+  .professor-filtros > select {
+    flex: 1;
+    width: 30%;
+    min-width: 120px;
+  }
+  .professor-paginacao {
+    flex-wrap: wrap;
+  }
+  .professor-graficos {
+    grid-template-columns: 1fr;
+  }
+  .professor-donut-area {
+    flex-direction: row;
+  }
+  .professor-graficos .professor-quadro {
+    min-height: 330px;
+  }
+  .professor-frequencia-controles {
+    flex-wrap: wrap;
+  }
+  .professor-perfil-colunas {
+    grid-template-columns: 1fr;
+  }
+  .professor-relatorio-toolbar {
+    margin-top: 0;
+  }
+  .professor-inicio-painel {
+    padding: 18px 14px;
+  }
+}
+@media (max-width: 600px) {
+  .professor-area {
+    padding: 22px 16px;
+  }
+  .professor-area h1 {
+    font-size: 21px;
+  }
+  .professor-header {
+    margin-bottom: 24px;
+  }
+  .professor-header svg {
+    width: 28px;
+    height: 30px;
+  }
+  .professor-header p {
+    font-size: 13px;
+  }
+  .professor-boas-vindas h1 {
+    font-size: 22px;
+  }
+  .professor-boas-vindas p {
+    font-size: 14px;
+  }
+  .professor-cards {
+    gap: 10px;
+  }
+  .professor-indicador {
+    min-height: 145px;
+    padding: 14px 8px;
+  }
+  .professor-indicador h3 {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .professor-indicador h3 svg {
+    width: 20px;
+  }
+  .professor-indicador strong {
+    font-size: 32px;
+  }
+  .professor-indicador p {
+    font-size: 10px;
+  }
+  .professor-inicio-painel {
+    padding: 15px 12px;
+  }
+  .professor-quadro {
+    padding: 15px;
+  }
+  .professor-quadro > header h2 {
+    font-size: 15px;
+    white-space: normal;
+  }
+  .professor-turmas-lista strong {
+    font-size: 12px;
+  }
+  .professor-turmas-lista b {
+    font-size: 9px;
+  }
+  .professor-ranking strong {
+    font-size: 11px;
+  }
+  .professor-alerta strong {
+    font-size: 16px;
+  }
+  .professor-alerta p {
+    font-size: 12px;
+  }
+  .professor-busca input {
+    font-size: 12px;
+  }
+  .professor-filtros > select {
+    font-size: 12px;
+  }
+  .professor-filtros > button {
+    font-size: 13px;
+  }
+  .professor-paginacao > div {
+    gap: 6px;
+  }
+  .professor-paginacao button {
+    min-width: 32px;
+    min-height: 40px;
+    font-size: 16px;
+    padding: 3px 8px !important;
+  }
+  .professor-relatorio-toolbar {
+    flex-wrap: wrap;
+  }
+  .professor-relatorio-toolbar select {
+    flex: 1;
+    max-width: none;
+    font-size: 13px;
+  }
+  .professor-relatorio-toolbar button {
+    font-size: 12px;
+  }
+  .professor-donut-area {
+    flex-direction: column;
+  }
+  .professor-donut-area ul {
+    max-width: 280px;
+  }
+  .professor-contato {
+    flex-wrap: wrap;
+  }
+  .professor-contato p {
+    font-size: 11px;
+  }
+  .professor-contato button {
+    margin-left: 0;
+  }
+  .professor-perfil > header {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .professor-perfil header h2 {
+    font-size: 18px;
+  }
+  .professor-foto {
+    width: 65px;
+    height: 65px;
+  }
+  .professor-perfil header button {
+    margin-left: 0;
+  }
+  .professor-perfil-colunas {
+    padding: 20px 12px;
+  }
+  .professor-relatorio-cards h3 {
+    font-size: 10px;
+  }
+  .professor-relatorio-cards strong {
+    font-size: 32px;
+  }
+}

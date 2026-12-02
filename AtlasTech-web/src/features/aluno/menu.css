@@ -1,0 +1,233 @@
+/* Menu compartilhado de aluno, professor e gestor. */
+.portal-menu-layout .aluno-sidebar {
+  width: 280px;
+  padding: 24px 22px;
+  background: linear-gradient(130deg, #041b2b, #051a29 65%, #061d2e);
+}
+.portal-menu-layout .aluno-area {
+  margin-left: 280px;
+}
+.portal-menu-layout .aluno-marca {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #21425a;
+  flex-shrink: 0;
+}
+.portal-menu-layout .aluno-marca img {
+  width: 100%;
+  height: auto;
+}
+.portal-menu-layout .aluno-identidade {
+  margin-top: 28px;
+  gap: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.portal-menu-layout .aluno-identidade > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portal-menu-layout .aluno-identidade small {
+  color: #b5c9e3;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.portal-menu-layout .aluno-avatar {
+  width: 68px;
+  height: 68px;
+}
+.portal-menu-layout .aluno-avatar svg {
+  width: 40px;
+  height: 40px;
+}
+.portal-menu-layout .aluno-sidebar nav {
+  margin-top: 32px;
+  gap: clamp(18px, calc((100dvh - 620px) / 10), 32px);
+  padding: 0 2px 4px;
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+.portal-menu-layout .aluno-sidebar nav a {
+  gap: 40px;
+  min-height: 56px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+.portal-menu-layout .aluno-sidebar nav a svg {
+  width: 38px;
+  height: 38px;
+}
+.portal-menu-layout .aluno-sidebar .aluno-sair {
+  width: 100%;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  gap: 40px;
+  min-height: 64px;
+  margin-top: auto;
+  padding: 10px 12px 18px;
+  border: 0;
+  border-bottom: 1px solid #21425a;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 400;
+  background: transparent;
+}
+.portal-menu-layout .aluno-sair svg {
+  width: 38px;
+  height: 38px;
+}
+@media (max-width: 1000px) and (min-width: 601px) {
+  .portal-menu-layout .aluno-sidebar {
+    width: 240px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .portal-menu-layout .aluno-area {
+    margin-left: 240px;
+  }
+  .portal-menu-layout .aluno-identidade {
+    gap: 16px;
+    font-size: 14px;
+  }
+  .portal-menu-layout .aluno-identidade small {
+    font-size: 12px;
+  }
+  .portal-menu-layout .aluno-avatar {
+    width: 56px;
+    height: 56px;
+  }
+  .portal-menu-layout .aluno-sidebar nav a {
+    gap: 28px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 14px;
+  }
+  .portal-menu-layout .aluno-sidebar nav a svg {
+    width: 34px;
+    height: 34px;
+  }
+  .portal-menu-layout .aluno-sidebar .aluno-sair {
+    gap: 28px;
+    padding-left: 10px;
+    font-size: 14px;
+  }
+  .portal-menu-layout .aluno-sair svg {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (min-width: 601px) and (max-height: 760px) {
+  .portal-menu-layout .aluno-sidebar {
+    padding-top: 16px;
+    padding-bottom: 18px;
+  }
+  .portal-menu-layout .aluno-marca {
+    max-width: 190px;
+    padding-bottom: 16px;
+  }
+  .portal-menu-layout .aluno-identidade {
+    margin-top: 20px;
+  }
+  .portal-menu-layout .aluno-avatar {
+    width: 54px;
+    height: 54px;
+  }
+  .portal-menu-layout .aluno-avatar svg {
+    width: 34px;
+    height: 34px;
+  }
+  .portal-menu-layout .aluno-sidebar nav {
+    margin-top: 22px;
+    gap: 16px;
+  }
+  .portal-menu-layout .aluno-sidebar nav a {
+    min-height: 50px;
+  }
+  .portal-menu-layout .aluno-sidebar .aluno-sair {
+    min-height: 54px;
+    padding-bottom: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .portal-menu-layout .aluno-sidebar {
+    position: relative;
+    width: 100%;
+    padding: 14px 16px 12px;
+  }
+  .portal-menu-layout .aluno-area {
+    margin-left: 0;
+  }
+  .portal-menu-layout .aluno-marca {
+    width: 106px;
+    padding-bottom: 0;
+    border: 0;
+  }
+  .portal-menu-layout .aluno-identidade {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    margin: 0;
+    gap: 9px;
+    max-width: 190px;
+    font-size: 12px;
+  }
+  .portal-menu-layout .aluno-identidade small {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .portal-menu-layout .aluno-avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .portal-menu-layout .aluno-avatar svg {
+    width: 24px;
+    height: 24px;
+  }
+  .portal-menu-layout .aluno-sidebar nav {
+    flex-direction: row;
+    margin-top: 34px;
+    gap: 24px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 6px;
+    flex: none;
+  }
+  .portal-menu-layout .aluno-sidebar nav a {
+    flex-direction: column;
+    gap: 8px;
+    min-height: 64px;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .portal-menu-layout .aluno-sidebar nav a svg {
+    width: 28px;
+    height: 28px;
+  }
+  .portal-menu-layout .aluno-sidebar .aluno-sair {
+    position: absolute;
+    top: 52px;
+    right: 12px;
+    width: auto;
+    min-height: 24px;
+    margin: 0;
+    padding: 0 4px;
+    gap: 6px;
+    border: 0;
+    font-size: 11px;
+  }
+  .portal-menu-layout .aluno-sair svg {
+    width: 18px;
+    height: 18px;
+  }
+}

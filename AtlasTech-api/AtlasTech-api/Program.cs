@@ -56,7 +56,7 @@ builder.Services.AddScoped<RecorrenciaService>();
 builder.Services.AddScoped<OrdemServicoService>();
 builder.Services.AddScoped<AtendimentoService>();
 builder.Services.AddScoped<DocumentoService>();
-builder.Services.AddScoped<IndicadoresService>();
+builder.Services.AddScoped<IndicadoresService>();builder.Services.AddScoped<PainelEscolarConsultas>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
