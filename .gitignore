@@ -14,3 +14,9 @@
 
 # Logs
 *.log
+
+# Segredos e documentos privados
+**/App_Data/
+.env
+.env.*
+**/TestResults/

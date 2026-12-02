@@ -1,1 +1,2 @@
-Scaffold-DbContext "Server=(localdb)\MSSQLLocalDB;Database=GestaoAtraso;Trusted_Connection=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -ContextDir Models -Context GestaoAtrasoContext -Namespace AtlasTech_api.Models -Force
+dotnet ef dbcontext scaffold "Name=ConnectionStrings:ConexaoBanco" Microsoft.EntityFrameworkCore.SqlServer --output-dir Models/ScaffoldTemporario --context GestaoAtrasoScaffoldContext --namespace AtlasTech_api.Models.ScaffoldTemporario --no-onconfiguring
+# Executar na pasta do .csproj. Revisar o resultado antes de incorporar; não sobrescrever o contexto com mapeamentos de domínio.
