@@ -1,0 +1,508 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using AtlasTech_api.Domain;
+using AtlasTech_api.Models;
+using AtlasTech_api.Services;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileProviders;
+
+namespace AtlasTech.Integration;
+public class Relogio : TimeProvider
+{
+    public DateTimeOffset Agora { get; set; }
+
+    public override DateTimeOffset GetUtcNow() => Agora;
+    public void Dia(int dia, int hora = 8, int minuto = 1) => Agora = new DateTimeOffset(2026, 11, dia, hora, minuto, 0, TimeSpan.FromHours(-3));
+}
+
+public class Ambiente(string root) : IWebHostEnvironment
+{
+    public string ApplicationName { get; set; } = "AtlasTech-api";
+    public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+    public string WebRootPath { get; set; } = root;
+    public string EnvironmentName { get; set; } = "Development";
+    public string ContentRootPath { get; set; } = root;
+    public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
+}
+
+public static class Runner
+{
+    static string conn = "";
+    static Relogio clock = new();
+    static IConfiguration config = null!;
+    static string arquivos = "";
+    static int checks;
+    static GestaoAtrasoContext Db() => new(new DbContextOptionsBuilder<GestaoAtrasoContext>().UseSqlServer(conn).Options);
+    static ClaimsPrincipal User(int id, string role) => new(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, id.ToString()), new Claim(ClaimTypes.Role, role) }, "teste"));
+    static async Task<T> Servico<T>(Func<GestaoAtrasoContext, AcessoService, Task<T>> f)
+    {
+        await using var db = Db();
+        return await f(db, new AcessoService(db));
+    }
+
+    static ChegadaService Chegada(GestaoAtrasoContext d, AcessoService a) => new(d, a, new RecorrenciaService(d, clock), clock, config);
+    static void Check(bool condition, string name)
+    {
+        if (!condition)
+            throw new Exception("FALHOU: " + name);
+        checks++;
+        Console.WriteLine("OK " + name);
+    }
+
+    static async Task Falha(int status, Func<Task> f, string nome)
+    {
+        try
+        {
+            await f();
+            throw new Exception("Não houve rejeição: " + nome);
+        }
+        catch (RegraException e)
+        {
+            Check(e.Status == status, nome);
+        }
+    }
+
+    static async Task<string> Qr(int aula) => await Servico(async (d, a) => JsonSerializer.Serialize(await Chegada(d, a).Emitir(User(1, Perfis.Admin), aula, "Teste")));
+    static async Task<string> Token(int aula)
+    {
+        using var json = JsonDocument.Parse(await Qr(aula));
+        return json.RootElement.GetProperty("token").GetString()!;
+    }
+
+    static async Task<Presenca> Chegar(int aluno, int aula, string? token = null)
+    {
+        token ??= await Token(aula);
+        return await Servico((d, a) => Chegada(d, a).Registrar(User(aluno, Perfis.Aluno), token, "Transporte"));
+    }
+
+    static async Task<int> Aula(int turma, int dia)
+    {
+        return await Servico(async (d, a) =>
+        {
+            var aula = new Aula
+            {
+                TurmaId = turma,
+                Data = new DateOnly(2026, 11, dia),
+                Inicio = new TimeOnly(8, 0),
+                Fim = new TimeOnly(12, 0)
+            };
+            d.Aulas.Add(aula);
+            await d.SaveChangesAsync();
+            return aula.Id;
+        });
+    }
+
+    static async Task<HttpResponseMessage> Http(HttpClient client, HttpMethod metodo, string path, object? body = null, string? token = null)
+    {
+        using var req = new HttpRequestMessage(metodo, path);
+        if (token != null)
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (body != null)
+            req.Content = JsonContent.Create(body);
+        return await client.SendAsync(req);
+    }
+
+    static async Task<string> Login(HttpClient client, string email, string senha)
+    {
+        using var r = await Http(client, HttpMethod.Post, "/api/Login", new { email, senha });
+        var text = await r.Content.ReadAsStringAsync();
+        if (!r.IsSuccessStatusCode)
+            throw new Exception("Login falhou: " + text);
+        using var json = JsonDocument.Parse(text);
+        return json.RootElement.GetProperty("token").GetString()!;
+    }
+
+    public static async Task Main(string[] args)
+    {
+        var name = "AtlasTech_Test_" + Guid.NewGuid().ToString("N");
+        conn = $"Server=(localdb)\\MSSQLLocalDB;Database={name};Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False;";
+        arquivos = Path.Combine(Path.GetTempPath(), name);
+        Directory.CreateDirectory(arquivos);
+        var key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+        config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { { "Jwt:Key", key }, { "Documentos:Diretorio", arquivos } }).Build();
+        Process? server = null;
+        try
+        {
+            await using (var db = Db())
+            {
+                var completo = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "CriarBancoCompleto.sql"));
+                completo = completo.Replace("[GestaoAtraso]", $"[{name}]");
+                await using (var master = new Microsoft.Data.SqlClient.SqlConnection(conn.Replace($"Database={name}", "Database=master")))
+                {
+                    await master.OpenAsync();
+                    foreach (var batch in System.Text.RegularExpressions.Regex.Split(completo, @"(?m)^GO\s*$"))
+                    {
+                        if (string.IsNullOrWhiteSpace(batch)) continue;
+                        await using var cmd = master.CreateCommand();
+                        cmd.CommandText = batch;
+                        await cmd.ExecuteNonQueryAsync();
+                    }
+                }
+                Check(true, "Script SQL completo aplicado em banco isolado");
+                var roles = new[]
+                {
+                    Perfis.Admin,
+                    Perfis.Aluno,
+                    Perfis.Professor,
+                    Perfis.Aqv,
+                    Perfis.Coordenacao
+                };
+                foreach (var r in roles)
+                    db.TipoUsuarios.Add(new TipoUsuario { NomeTipo = r });
+                db.ModelosEnsino.AddRange(new ModeloEnsino { Nome = "Comunidade" }, new ModeloEnsino { Nome = "SEDUC" });
+                await db.SaveChangesAsync();
+                var perfis = await db.TipoUsuarios.ToDictionaryAsync(t => t.NomeTipo, t => t.IdTipoUsuario);
+                var nomes = new[]
+                {
+                    ("admin", Perfis.Admin),
+                    ("aluno", Perfis.Aluno),
+                    ("professor", Perfis.Professor),
+                    ("aqv", Perfis.Aqv),
+                    ("outro", Perfis.Aluno),
+                    ("docente2", Perfis.Professor),
+                    ("coord", Perfis.Coordenacao)
+                };
+                foreach (var(n, p)in nomes)
+                    db.Usuarios.Add(new Usuario { Nome = n, Email = n + "@teste.invalid", Senha = SenhaService.GerarHash("TesteForte!2026"), TipoUsuario = perfis[p] });
+                await db.SaveChangesAsync();
+                db.Turmas.AddRange(new Turma { Curso = "DS", Sigla = "C1", Periodo = "2026", Turno = "Manhã", HorarioEntrada = new TimeOnly(8, 0), LimiteAtrasosConsecutivos = 3, ModeloEnsinoId = 1 }, new Turma { Curso = "DS", Sigla = "S1", Periodo = "2026", Turno = "Manhã", HorarioEntrada = new TimeOnly(8, 0), LimiteAtrasosConsecutivos = 3, ModeloEnsinoId = 2 });
+                await db.SaveChangesAsync();
+                db.Matriculas.AddRange(new Matricula { AlunoId = 2, TurmaId = 1, Inicio = new DateOnly(2026, 1, 1) }, new Matricula { AlunoId = 5, TurmaId = 2, Inicio = new DateOnly(2026, 1, 1) });
+                db.ProfessoresTurmas.AddRange(new ProfessorTurma { ProfessorId = 3, TurmaId = 1 }, new ProfessorTurma { ProfessorId = 6, TurmaId = 2 });
+                await db.SaveChangesAsync();
+            }
+
+            var a1 = await Aula(1, 1);
+            clock.Dia(1);
+            var token = await Token(a1);
+            await Falha(400, () => Servico(async (d, a) =>
+            {
+                await Chegada(d, a).Registrar(User(2, Perfis.Aluno), token + "x", "");
+                return 0;
+            }), "QR adulterado rejeitado");
+            clock.Agora = clock.Agora.AddSeconds(31);
+            await Falha(410, () => Servico(async (d, a) =>
+            {
+                await Chegada(d, a).Registrar(User(2, Perfis.Aluno), token, "");
+                return 0;
+            }), "QR expirado rejeitado");
+            token = await Token(a1);
+            var revogado = token;
+            token = await Token(a1);
+            await Falha(410, () => Servico(async (d, a) =>
+            {
+                await Chegada(d, a).Registrar(User(2, Perfis.Aluno), revogado, "");
+                return 0;
+            }), "QR anterior revogado");
+            await Falha(403, () => Servico(async (d, a) =>
+            {
+                await Chegada(d, a).Registrar(User(5, Perfis.Aluno), token, "");
+                return 0;
+            }), "Aluno de outra turma rejeitado");
+            var p1 = await Chegar(2, a1, token);
+            Check(p1.Tipo == "Atraso" && p1.MinutosAtraso > 0, "Chegada após início contabiliza atraso sem tolerância");
+            var repetido = await Chegar(2, a1, token);
+            Check(repetido.Id == p1.Id, "Reutilização pelo aluno é idempotente");
+            clock.Dia(2, 7, 59);
+            var a2 = await Aula(1, 2);
+            var pontual = await Chegar(2, a2);
+            Check(pontual.Tipo == "Pontual", "Presença pontual registrada");
+            clock.Dia(3, 13);
+            var a3 = await Aula(1, 3);
+            await Servico(async (d, a) =>
+            {
+                await Chegada(d, a).FecharFrequencia(User(3, Perfis.Professor), a3);
+                return 0;
+            });
+            Check(await Servico((d, a) => new RecorrenciaService(d, clock).Pontos(2).CountAsync()) == 2, "Falta e atraso somam pontos apesar da presença pontual intermediária");
+            clock.Dia(4);
+            var a4 = await Aula(1, 4);
+            token = await Token(a4);
+            var concorrentes = await Task.WhenAll(Chegar(2, a4, token), Chegar(2, a4, token));
+            Check(concorrentes[0].Id == concorrentes[1].Id, "Chegadas simultâneas não duplicam frequência");
+            var osId = await Servico(async (d, a) =>
+            {
+                Check(await d.OrdensServico.CountAsync() == 1, "Uma única OS no terceiro ponto acumulado");
+                return await d.OrdensServico.Select(o => o.Id).SingleAsync();
+            });
+            clock.Dia(5, 13);
+            var a5 = await Aula(1, 5);
+            await Servico(async (d, a) =>
+            {
+                await Chegada(d, a).FecharFrequencia(User(3, Perfis.Professor), a5);
+                return 0;
+            });
+            Check(await Servico((d, a) => d.OrdensServico.CountAsync()) == 1, "Novo ponto alimenta a mesma OS aberta");
+            Guid docId = await Servico(async (d, a) =>
+            {
+                var bytes = Encoding.ASCII.GetBytes("%PDF-1.4\nTeste de justificativa");
+                var file = new FormFile(new MemoryStream(bytes), 0, bytes.Length, "arquivo", "atestado.pdf");
+                var s = new DocumentoService(d, a, clock, config, new Ambiente(arquivos));
+                var doc = await s.Enviar(User(2, Perfis.Aluno), p1.Id, file, null);
+                await s.Analisar(User(4, Perfis.Aqv), doc.Id, true, doc.Versao);
+                return doc.Id;
+            });
+            Check(await Servico((d, a) => new RecorrenciaService(d, clock).Pontos(2).CountAsync()) == 3, "Aprovação de justificativa desconta exatamente um ponto");
+            await Falha(403, () => Servico(async (d, a) =>
+            {
+                await new DocumentoService(d, a, clock, config, new Ambiente(arquivos)).Baixar(User(3, Perfis.Professor), docId);
+                return 0;
+            }), "Professor não baixa atestado privado do aluno");
+            for (int dia = 1; dia <= 3; dia++)
+            {
+                clock.Dia(dia);
+                var aula = await Aula(2, dia);
+                await Chegar(5, aula);
+            }
+
+            Check(await Servico((d, a) => d.OrdensServico.CountAsync(o => o.AlunoId == 5)) == 1, "SEDUC aplica o mesmo limite de três pontos");
+            await Servico(async (d, a) =>
+            {
+                var o = await d.OrdensServico.FindAsync(osId);
+                await new AtendimentoService(d, a, clock).Atender(User(4, Perfis.Aqv), osId, "Em atendimento", "Atendimento iniciado", "NOTA-RESTRITA-TESTE", o!.Versao);
+                return 0;
+            });
+            await Falha(409, () => Servico(async (d, a) =>
+            {
+                var o = await d.OrdensServico.FindAsync(osId);
+                await new AtendimentoService(d, a, clock).Atender(User(4, Perfis.Aqv), osId, "Aberta", "", "", o!.Versao);
+                return 0;
+            }), "Transição de status inválida rejeitada");
+            await Servico(async (d, a) =>
+            {
+                var o = await d.OrdensServico.FindAsync(osId);
+                await new AtendimentoService(d, a, clock).Atender(User(4, Perfis.Aqv), osId, "Concluída", "Orientações realizadas; acompanhamento concluído.", null, o!.Versao);
+                return 0;
+            });
+            Guid sigilosoId = await Servico(async (d, a) =>
+            {
+                var h = await d.HistoricoTratativas.Where(h => h.OrdemServicoId == osId && h.StatusNovo == "Em atendimento").SingleAsync();
+                var bytes = Encoding.ASCII.GetBytes("%PDF-1.4\nAnexo restrito");
+                var doc = await new DocumentoService(d, a, clock, config, new Ambiente(arquivos)).Enviar(User(4, Perfis.Aqv), p1.Id, new FormFile(new MemoryStream(bytes), 0, bytes.Length, "arquivo", "restrito.pdf"), h.Id);
+                return doc.Id;
+            });
+            await Falha(403, () => Servico(async (d, a) =>
+            {
+                await new DocumentoService(d, a, clock, config, new Ambiente(arquivos)).Baixar(User(2, Perfis.Aluno), sigilosoId);
+                return 0;
+            }), "Aluno não acessa anexo sigiloso da própria OS");
+            await Falha(403, () => Servico(async (d, a) =>
+            {
+                await new DocumentoService(d, a, clock, config, new Ambiente(arquivos)).Baixar(User(3, Perfis.Professor), sigilosoId);
+                return 0;
+            }), "Professor não acessa anexo sigiloso");
+            await Servico(async (d, a) =>
+            {
+                var(_, bytes) = await new DocumentoService(d, a, clock, config, new Ambiente(arquivos)).Baixar(User(7, Perfis.Coordenacao), sigilosoId);
+                Check(bytes.Length > 0, "Coordenação baixa anexo sigiloso autorizado");
+                return 0;
+            });
+            for (int dia = 6; dia <= 8; dia++)
+            {
+                clock.Dia(dia);
+                await Chegar(2, await Aula(1, dia));
+                if (dia == 6)
+                    Check(await Servico((d, a) => d.OrdensServico.CountAsync(o => o.AlunoId == 2)) == 1, "OS encerrada não reabre pelos mesmos pontos geradores");
+            }
+
+            Check(await Servico((d, a) => d.OrdensServico.CountAsync(o => o.AlunoId == 2)) == 2, "Três novos pontos iniciam uma nova OS após encerramento");
+            var apiDll = Path.GetFullPath(args[0]);
+            var psi = new ProcessStartInfo("dotnet")
+            {
+                WorkingDirectory = Path.GetDirectoryName(apiDll)!,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            psi.ArgumentList.Add(apiDll);
+            psi.ArgumentList.Add("--urls");
+            psi.ArgumentList.Add("http://127.0.0.1:5297");
+            psi.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+            psi.Environment["ConnectionStrings__ConexaoBanco"] = conn;
+            psi.Environment["Jwt__Key"] = key;
+            psi.Environment["Jwt__Issuer"] = "Teste";
+            psi.Environment["Jwt__Audience"] = "Teste";
+            psi.Environment["Jwt__ExpirationMinutes"] = "30";
+            psi.Environment["Documentos__Diretorio"] = arquivos;
+            var logs = new StringBuilder();
+            server = Process.Start(psi)!;
+            server.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data != null)
+                    lock (logs)
+                        logs.AppendLine(e.Data);
+            };
+            server.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data != null)
+                    lock (logs)
+                        logs.AppendLine(e.Data);
+            };
+            server.BeginOutputReadLine();
+            server.BeginErrorReadLine();
+            using var http = new HttpClient
+            {
+                BaseAddress = new Uri("http://127.0.0.1:5297"),
+                Timeout = TimeSpan.FromSeconds(15)
+            };
+            bool ready = false;
+            for (int i = 0; i < 30; i++)
+            {
+                try
+                {
+                    using var r = await http.GetAsync("/api/sessao");
+                    ready = true;
+                    break;
+                }
+                catch
+                {
+                    await Task.Delay(250);
+                }
+            }
+
+            if (!ready)
+                throw new Exception("API não iniciou: " + logs);
+            using (var anon = await http.GetAsync("/api/dashboard?inicio=2026-11-01&fim=2026-11-30"))
+                Check(anon.StatusCode == HttpStatusCode.Unauthorized, "Dashboard exige autenticação");
+            using (var anon = await http.GetAsync("/api/relatorios?inicio=2026-11-01&fim=2026-11-30"))
+                Check(anon.StatusCode == HttpStatusCode.Unauthorized, "Relatórios exigem autenticação");
+            var alunoToken = await Login(http, "aluno@teste.invalid", "TesteForte!2026");
+            var profToken = await Login(http, "professor@teste.invalid", "TesteForte!2026");
+            var aqvToken = await Login(http, "aqv@teste.invalid", "TesteForte!2026");
+            using (var r = await Http(http, HttpMethod.Get, "/api/Usuario", token: alunoToken))
+                Check(r.StatusCode == HttpStatusCode.Forbidden, "Aluno não lista usuários");
+            using (var r = await Http(http, HttpMethod.Put, "/api/Usuario/2", new { nome = "Inválido", email = "aluno@teste.invalid", tipoUsuario = 1, senha = "Tentativa!123" }, alunoToken))
+                Check(r.StatusCode == HttpStatusCode.Forbidden, "Aluno não altera perfil nem senha de terceiros");
+            using (var r = await Http(http, HttpMethod.Get, "/api/presencas", token: profToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && !text.Contains("outro") && text.Contains("aluno"), "Professor consulta apenas a própria turma");
+            }
+
+            using (var r = await Http(http, HttpMethod.Get, $"/api/ordens-servico/{osId}", token: profToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && !text.Contains("NOTA-RESTRITA") && text.Contains("acompanhamento"), "Professor recebe parecer final sem nota sigilosa");
+            }
+
+            using (var r = await Http(http, HttpMethod.Get, $"/api/ordens-servico/{osId}", token: aqvToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && text.Contains("NOTA-RESTRITA"), "AQV acessa nota sigilosa");
+            }
+
+            using (var r = await Http(http, HttpMethod.Post, $"/api/ordens-servico/{osId}/ciencia", new { }, profToken))
+                Check(r.StatusCode == HttpStatusCode.NoContent, "Professor registra ciência formal do desfecho");
+            using (var r = await Http(http, HttpMethod.Get, "/api/dashboard?inicio=2026-11-01&fim=2026-11-30", token: profToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && !text.Contains("outro"), "Indicadores agregados respeitam turma do professor: " + (r.IsSuccessStatusCode ? "OK" : text));
+            }
+
+            using (var r = await Http(http, HttpMethod.Get, "/api/pontos/2", token: alunoToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && text.Contains("ativos"), "Aluno consulta contador real acumulado");
+            }
+
+            using (var r = await Http(http, HttpMethod.Get, "/api/aulas?data=2026-11-01", token: profToken))
+                Check(r.IsSuccessStatusCode, "Agenda respeita autorização por turma");
+            using (var r = await Http(http, HttpMethod.Get, "/api/documentos", token: profToken))
+            {
+                var text = await r.Content.ReadAsStringAsync();
+                Check(r.IsSuccessStatusCode && !text.Contains("restrito.pdf") && !text.Contains("atestado.pdf"), "Lista do professor não expõe metadados de documentos privados");
+            }
+
+            using (var r = await Http(http, HttpMethod.Put, "/api/perfil/senha", new { senhaAtual = "TesteForte!2026", novaSenha = "SenhaNovaForte!2026" }, alunoToken))
+                Check(r.StatusCode == HttpStatusCode.NoContent, "Usuário altera a própria senha com validação da anterior");
+            using (var r = await Http(http, HttpMethod.Get, "/api/sessao", token: alunoToken))
+                Check(r.StatusCode == HttpStatusCode.Unauthorized, "Troca de senha invalida tokens anteriores");
+            await using (var d = Db())
+            {
+                var seed = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "Seed.sql"));
+                var hash = SenhaService.GerarHash("BootstrapTeste!2026");
+                seed = seed.Replace("$(AdminEmail)", "bootstrap@teste.invalid").Replace("$(AdminPasswordHash)", hash);
+                for (int vez = 0; vez < 2; vez++)
+                    foreach (var batch in System.Text.RegularExpressions.Regex.Split(seed, @"(?m)^GO\s*$"))
+                        if (!string.IsNullOrWhiteSpace(batch))
+                            await d.Database.ExecuteSqlRawAsync(batch);
+                Check(await d.Usuarios.CountAsync(u => u.Email == "bootstrap@teste.invalid") == 1, "Seed cria primeiro administrador e é idempotente");
+                var antes = await d.Presencas.CountAsync();
+                var upgrade = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "AtualizarLegado.sql"));
+                foreach (var batch in System.Text.RegularExpressions.Regex.Split(upgrade, @"(?m)^GO\s*$"))
+                    if (!string.IsNullOrWhiteSpace(batch))
+                        await d.Database.ExecuteSqlRawAsync(batch);
+                Check(await d.Presencas.CountAsync() == antes, "Atualização aditiva pode ser reaplicada sem perder presenças");
+            }
+
+            await Servico(async(d,a)=>{var anterior=await d.Matriculas.FindAsync(1);anterior!.Fim=new DateOnly(2026,11,30);d.Matriculas.Add(new Matricula{AlunoId=2,TurmaId=2,Inicio=new DateOnly(2026,12,1)});await d.SaveChangesAsync();return 0;});
+            await Falha(409,()=>Servico(async(d,a)=>{var m=await d.Matriculas.SingleAsync(m=>m.AlunoId==2&&m.TurmaId==2);await new OrdemServicoService(d,a,clock).Abrir(User(6,Perfis.Professor),m.Id,"Nova turma");return 0;}),"Transferência não expõe OS de outra turma ao novo professor");
+            // Recria apenas o banco temporário deste teste com o schema legado, nunca o banco de trabalho.
+            if (server != null && !server.HasExited)
+            {
+                server.Kill(true);
+                await server.WaitForExitAsync();
+                server.Dispose();
+                server = null;
+            }
+
+            await using (var d = Db())
+                await d.Database.EnsureDeletedAsync();
+            await using (var master = new Microsoft.Data.SqlClient.SqlConnection(conn.Replace($"Database={name}", "Database=master")))
+            {
+                await master.OpenAsync();
+                await using var cmd = master.CreateCommand();
+                cmd.CommandText = $"CREATE DATABASE [{name}]";
+                await cmd.ExecuteNonQueryAsync();
+            }
+
+            await using (var d = Db())
+            {
+                var legacy = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "tests", "AtlasTech.Integration", "Fixtures", "Legado.sql"));
+                foreach (var batch in System.Text.RegularExpressions.Regex.Split(legacy, @"(?m)^GO\s*$"))
+                    if (!string.IsNullOrWhiteSpace(batch))
+                        await d.Database.ExecuteSqlRawAsync(batch);
+                await d.Database.ExecuteSqlRawAsync("INSERT TipoUsuario(nomeTipo) VALUES(N'Aluno'); INSERT Usuario(nome,email,senha,tipoUsuario) VALUES(N'Histórico preservado',N'historico@teste.invalid',N'invalido',1); INSERT Turma(curso,periodo,turno) VALUES(N'Legado',N'2026',N'Manhã'); UPDATE Usuario SET turma_id=1 WHERE id_usuario=1; INSERT Atrasos(aluno_id,professor_id,data_atraso,hora,motivo,tipo_atraso) VALUES(1,1,'2026-01-01','08:10',N'Histórico',N'Atraso');");
+                var upgrade = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "AtualizarLegado.sql"));
+                foreach (var batch in System.Text.RegularExpressions.Regex.Split(upgrade, @"(?m)^GO\s*$"))
+                    if (!string.IsNullOrWhiteSpace(batch))
+                        await d.Database.ExecuteSqlRawAsync(batch);
+                Check(await d.Atrasos.CountAsync() == 1 && await d.Usuarios.CountAsync() == 1, "Atualização do schema legado preserva usuários e atrasos existentes");
+                Check(await d.ModelosEnsino.CountAsync() == 2 && await d.Presencas.CountAsync() == 0, "Atualização instala modelos e tabelas sem inventar frequência histórica");
+            }
+
+            Console.WriteLine($"SUCESSO: {checks} verificações integradas.");
+        }
+        finally
+        {
+            if (server != null)
+            {
+                if (!server.HasExited)
+                {
+                    server.Kill(true);
+                    await server.WaitForExitAsync();
+                }
+
+                server.Dispose();
+            }
+
+            if (name.StartsWith("AtlasTech_Test_") && name.Length == 47)
+            {
+                await using var db = Db();
+                await db.Database.EnsureDeletedAsync();
+            }
+
+            if (Directory.Exists(arquivos))
+                Directory.Delete(arquivos, true);
+        }
+    }
+}
