@@ -26,7 +26,7 @@ Em PowerShell, na raiz, para banco **novo**:
 ./scripts/Inicializar-Banco.ps1 -DatabaseName AtlasTech -AdminEmail seu.email@exemplo.com
 ```
 
-O script solicita a senha sem exibi-la, gera PBKDF2-SHA256 e grava JWT/conexão nos User Secrets locais. Não existe senha administrativa padrão no repositório. O SQL completo contém apenas schema; dados iniciais ficam em `Seed.sql`.
+O script solicita a senha sem exibi-la, gera PBKDF2-SHA256 e grava JWT/conexão nos User Secrets locais. Não existe senha administrativa padrão no repositório. `Banco de Dados/CriarBancoCompleto.sql` contém a estrutura completa e os perfis/modelos iniciais. `Seed.sql` cadastra o administrador com o e-mail e o hash fornecidos pelo responsável, sem senha padrão.
 
 Para **banco legado existente**, faça backup e valide a atualização numa cópia antes de aplicar:
 
@@ -117,3 +117,9 @@ O script cria um certificado de servidor de 14 dias, assinado por uma autoridade
 Acesse `http://SEU_IP_DO_WIFI:5180` no Safari do iPhone. Essa porta entrega somente instruções e o certificado **público**. Instale o perfil SENAI Teste Local e habilite a confiança em Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado, conforme https://support.apple.com/pt-br/102390. Depois abra `https://SEU_IP_DO_WIFI:5174`, entre com a conta do aluno e permita a câmera. A API continua em localhost:5154, acessada pelo proxy HTTPS de mesma origem. O servidor HTTP habitual não é alterado.
 
 Ao terminar, remova o perfil local do iPhone e encerre `dev:mobile`. Se o IP do computador mudar ou o certificado vencer, a configuração precisa ser refeita. A rede pode bloquear conexões entre dispositivos; não é necessário desabilitar o firewall nem ignorar avisos de certificado.
+
+## SQL completo do banco
+
+Abra [CriarBancoCompleto.sql](Banco%20de%20Dados/CriarBancoCompleto.sql) no SQL Server Management Studio ou execute com sqlcmd. O arquivo cria GestaoAtraso e suas 17 tabelas, chaves estrangeiras, índices, restrições e dados de referência. Se o banco já existir, o script interrompe antes de alterar qualquer tabela; use AtualizarLegado.sql para atualizar uma base existente. GestaoAtraso.sql permanece como schema utilizado pelo inicializador e Seed.sql configura o administrador sem expor senhas no repositório.
+
+O script completo inclui os campos atuais de turmas e acolhimentos, controle de versões de conta, anexos e sessões de QR geral. Não contém dados pessoais, hashes de contas reais nem a senha temporária de testes.

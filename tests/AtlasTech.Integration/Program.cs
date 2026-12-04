@@ -134,7 +134,7 @@ public static class Runner
             await using (var db = Db())
             {
                 var completo = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "CriarBancoCompleto.sql"));
-                completo = completo.Replace("[GestaoAtraso]", $"[{name}]");
+                completo = completo.Replace("[GestaoAtraso]", $"[{name}]").Replace("N'GestaoAtraso'", $"N'{name}'");
                 await using (var master = new Microsoft.Data.SqlClient.SqlConnection(conn.Replace($"Database={name}", "Database=master")))
                 {
                     await master.OpenAsync();
@@ -147,6 +147,8 @@ public static class Runner
                     }
                 }
                 Check(true, "Script SQL completo aplicado em banco isolado");
+                Check(await db.TipoUsuarios.CountAsync()==5&&await db.ModelosEnsino.CountAsync()==2&&await db.Usuarios.CountAsync()==0,"SQL completo inclui perfis e modelos sem contas ou senhas padrão");
+                try {var guarda=System.Text.RegularExpressions.Regex.Split(completo,@"(?m)^GO\s*$").Single(batch=>batch.Contains("IF DB_ID"));await db.Database.ExecuteSqlRawAsync(guarda);throw new Exception("SQL não bloqueou banco existente.");}catch(Microsoft.Data.SqlClient.SqlException e) when(e.Number==50010){Check(true,"SQL completo bloqueia banco existente antes de alterar tabelas");}
                 var roles = new[]
                 {
                     Perfis.Admin,
@@ -156,8 +158,8 @@ public static class Runner
                     Perfis.Coordenacao
                 };
                 foreach (var r in roles)
-                    db.TipoUsuarios.Add(new TipoUsuario { NomeTipo = r });
-                db.ModelosEnsino.AddRange(new ModeloEnsino { Nome = "Comunidade" }, new ModeloEnsino { Nome = "SEDUC" });
+                    if(!await db.TipoUsuarios.AnyAsync(t=>t.NomeTipo==r))db.TipoUsuarios.Add(new TipoUsuario { NomeTipo = r });
+                if(!await db.ModelosEnsino.AnyAsync())db.ModelosEnsino.AddRange(new ModeloEnsino { Nome = "Comunidade" }, new ModeloEnsino { Nome = "SEDUC" });
                 await db.SaveChangesAsync();
                 var perfis = await db.TipoUsuarios.ToDictionaryAsync(t => t.NomeTipo, t => t.IdTipoUsuario);
                 var nomes = new[]
@@ -322,6 +324,7 @@ public static class Runner
             async Task<string> Geral() => await Servico(async(d,a)=>{using var json=JsonDocument.Parse(JsonSerializer.Serialize(await Chegada(d,a).EmitirGeral(User(1,Perfis.Admin))));return json.RootElement.GetProperty("token").GetString()!;});
             var geral = await Geral();
             var validadeGeral=await Servico((d,a)=>d.SessoesQrCode.Where(s=>s.AulaId==null&&!s.Revogado).Select(s=>new{s.EmitidoEm,s.ExpiraEm}).SingleAsync());
+            Check(geral.Length<=64,"QR geral usa token compacto mantendo aleatoriedade de 256 bits");
             Check(validadeGeral.ExpiraEm-validadeGeral.EmitidoEm==TimeSpan.FromMinutes(15),"QR geral tem validade de quinze minutos");
             var geralAluno1=await Chegar(2,geralAula1,geral);
             var geralAluno2=await Chegar(5,geralAula2,geral);
@@ -482,7 +485,7 @@ public static class Runner
             await using(var d=Db()){var t=await d.Turmas.FindAsync(turmaGestao);Check(t!.Sala=="Laboratório 04"&&t.Capacidade==24&&await d.Aulas.CountAsync(a=>a.TurmaId==turmaGestao)==2,"Agenda semanal não duplica aulas e salva sala/capacidade");}
             var antesTurmas=await Servico((d,a)=>d.Turmas.CountAsync());
             using(var r=await Http(http,HttpMethod.Post,"/api/gestao/turmas",new{curso="Inválido",sigla="INV",periodo="Teste",turno="Noturno",modeloEnsinoId=1,inicio="2026-12-07",fim="2026-12-14",horarios=new[]{new{dia=1,inicio="22:00:00",fim="18:30:00"}}},aqvToken))Check(r.StatusCode==HttpStatusCode.BadRequest&&await Servico((d,a)=>d.Turmas.CountAsync())==antesTurmas,"Horário inválido é recusado sem criar turma parcial");
-            var matNova=await Servico(async(d,a)=>{var u=new Usuario{Nome="Aluno OS Gestor",Email="gestao.aluno@teste.invalid",Senha=SenhaService.GerarHash("TesteForte!2026"),TipoUsuario=2};d.Usuarios.Add(u);await d.SaveChangesAsync();var m=new Matricula{AlunoId=u.IdUsuario,TurmaId=1,Inicio=new DateOnly(2026,11,1)};d.Matriculas.Add(m);await d.SaveChangesAsync();return m.Id;});
+            var matNova=await Servico(async(d,a)=>{var tipoAlunoGestor=await d.TipoUsuarios.Where(t=>t.NomeTipo==Perfis.Aluno).Select(t=>t.IdTipoUsuario).SingleAsync();var u=new Usuario{Nome="Aluno OS Gestor",Email="gestao.aluno@teste.invalid",Senha=SenhaService.GerarHash("TesteForte!2026"),TipoUsuario=tipoAlunoGestor};d.Usuarios.Add(u);await d.SaveChangesAsync();var m=new Matricula{AlunoId=u.IdUsuario,TurmaId=1,Inicio=new DateOnly(2026,11,1)};d.Matriculas.Add(m);await d.SaveChangesAsync();return m.Id;});
             var novaOs=new{matriculaId=matNova,motivo="Acompanhamento de integração",tipoOcorrencia="Questão pessoal",dataOcorrencia="2026-12-02",prioridade="Alta",observacoes="Observação compartilhada",professorResponsavelId=3};
             using(var r=await Http(http,HttpMethod.Post,"/api/gestao/ordens",novaOs,aqvToken)){var text=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&text.Contains("Alta")&&text.Contains("Questão pessoal"),"Nova OS salva prioridade, tipo, data e professor responsável: "+(r.IsSuccessStatusCode?"OK":text));}
             using(var r=await Http(http,HttpMethod.Post,"/api/gestao/ordens",novaOs,aqvToken))Check(r.StatusCode==HttpStatusCode.Conflict,"Reenvio de nova OS não duplica o caso nem descarta os campos silenciosamente");
