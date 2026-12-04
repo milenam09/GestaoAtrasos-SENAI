@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+const BASE = (import.meta.env?.VITE_API_URL || "/api").replace(/\/+$/, "");
 export function tokenAtual() {
   return sessionStorage.getItem("atlas-token");
 }
@@ -9,7 +9,9 @@ export async function api(path, options = {}) {
   if (options.body && !(options.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   const r = await fetch(`${BASE}${path}`, { ...options, headers });
-  if (r.status === 401) {
+  // Uma consulta antiga não pode encerrar uma sessão que acabou de entrar.
+  // Credenciais incorretas no login também não invalidam outra sessão válida.
+  if (r.status === 401 && token && token === tokenAtual() && !/^\/login(?:\?|$)/i.test(path)) {
     sessionStorage.removeItem("atlas-token");
     window.dispatchEvent(new Event("atlas-logout"));
   }

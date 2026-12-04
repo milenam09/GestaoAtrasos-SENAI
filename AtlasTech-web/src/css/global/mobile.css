@@ -1,0 +1,34 @@
+/* Campos legíveis no iPhone e áreas de toque sem alterar o desktop. */
+@media (max-width: 700px), (pointer: coarse) {
+  .portal-menu-layout .aluno-area input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .portal-menu-layout .aluno-area select,
+  .portal-menu-layout .aluno-area textarea,
+  .login-real input {
+    font-size: 16px !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .portal-menu-layout .aluno-area button,
+  .portal-menu-layout .aluno-area .professor-paginacao button,
+  .portal-menu-layout .aluno-area .atestados-paginacao button,
+  .portal-menu-layout .aluno-area summary {
+    min-height: 44px !important;
+    min-width: 44px;
+  }
+  .portal-menu-layout .aluno-area .tabela {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .portal-menu-layout .aluno-modal,
+  .portal-menu-layout .aluno-modal form {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .portal-menu-layout .aluno-sidebar nav { margin-top: 54px; }
+  .portal-menu-layout .aluno-sidebar .aluno-sair {
+    min-height: 44px;
+    min-width: 60px;
+  }
+}

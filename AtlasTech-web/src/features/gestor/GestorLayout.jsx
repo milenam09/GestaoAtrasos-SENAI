@@ -9,6 +9,8 @@ import "../aluno/aluno.css";
 import "../professor/professor.css";
 import "./gestor.css";
 import "../aluno/menu.css";
+import "../professor/professor-padrao.css";
+import "./gestor-padrao.css";
 export default function GestorLayout() {
   const { usuario, sair } = useAuth();
   const base = inicioPerfil(usuario.perfil);
@@ -24,7 +26,7 @@ export default function GestorLayout() {
     ["perfil", "Perfil", "usuario"],
   ];
   return (
-    <div className="aluno-layout professor-layout gestor-layout portal-menu-layout">
+    <div className="aluno-layout professor-layout gestor-layout professor-padrao portal-menu-layout">
       <aside className="aluno-sidebar">
         <NavLink to={base + "/inicio"} className="aluno-marca">
           <img src={logo} alt="SENAI" width="120" height="31" />

@@ -7,6 +7,7 @@ import { Icon } from "./Visual.jsx";
 import "./aluno.css";
 import "./telas.css";
 import "./menu.css";
+import FluxoAtrasoProvider from "./FluxoAtrasoProvider.jsx";
 export default function AlunoLayout() {
   const { usuario, sair } = useAuth();
   const menu = useMenuAtivo();
@@ -47,7 +48,9 @@ export default function AlunoLayout() {
         </button>
       </aside>
       <main className="aluno-area">
-        <Outlet />
+        <FluxoAtrasoProvider>
+          <Outlet />
+        </FluxoAtrasoProvider>
       </main>
     </div>
   );

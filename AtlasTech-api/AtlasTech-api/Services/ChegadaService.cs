@@ -12,6 +12,26 @@ public class ChegadaService(GestaoAtrasoContext db, AcessoService acesso, Recorr
     private DateTime AgoraLocal => TimeZoneInfo.ConvertTime(tempo.GetUtcNow(), Zona).DateTime;
 
     private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    public async Task<object> EmitirGeral(ClaimsPrincipal u)
+    {
+        if (!AcessoService.Gestao(u))
+            throw new RegraException(403, "Apenas a gestão pode gerar o QR Code geral.");
+        const string totem = "Portaria geral";
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await TravaBanco.Recurso(db, $"qr::{totem}");
+        await db.SessoesQrCode.Where(s => s.AulaId == null && s.Totem == totem && !s.Revogado).ExecuteUpdateAsync(s => s.SetProperty(x => x.Revogado, true));
+        var id = Guid.NewGuid();
+        // Token opaco de 256 bits: a validação continua pelo hash da sessão no banco.
+        // Menos caracteres deixam os módulos do QR maiores e mais fáceis de ler.
+        var token = "qr:" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var agora = tempo.GetUtcNow();
+        var sessao = new SessaoQrCode { Id = id, AulaId = null, Totem = totem, TokenHash = Hash(token), EmitidoEm = agora, ExpiraEm = agora.AddMinutes(15) };
+        db.SessoesQrCode.Add(sessao);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new { token, codigo = id.ToString("N")[..8], sessao.ExpiraEm, sessao.Unidade };
+    }
+
     public async Task<object> Emitir(ClaimsPrincipal u, int aulaId, string totem)
     {
         var aula = await db.Aulas.FindAsync(aulaId) ?? throw new RegraException(404, "Aula não encontrada.");
@@ -62,8 +82,22 @@ public class ChegadaService(GestaoAtrasoContext db, AcessoService acesso, Recorr
         sessao = await db.SessoesQrCode.AsNoTracking().SingleAsync(s => s.Id == sessao.Id);
         if (sessao.Revogado || sessao.ExpiraEm <= tempo.GetUtcNow())
             throw new RegraException(410, "QR Code expirado. Leia o código atualizado.");
-        await TravaBanco.Recurso(db, $"aula:{sessao.AulaId}");
-        var aula = await db.Aulas.SingleAsync(a => a.Id == sessao.AulaId);
+        var aulaId = sessao.AulaId;
+        if (!aulaId.HasValue)
+        {
+            var dia = DateOnly.FromDateTime(local);
+            var hora = TimeOnly.FromDateTime(local);
+            var turmas = db.Matriculas.Where(m => m.AlunoId == alunoId && m.Inicio <= dia && (m.Fim == null || m.Fim >= dia)).Select(m => m.TurmaId);
+            var candidatas = await db.Aulas.AsNoTracking().Where(a => turmas.Contains(a.TurmaId) && a.Data == dia && !a.Cancelada && !a.FrequenciaFechada && a.Fim >= hora).ToListAsync();
+            var disponiveis = candidatas.Where(a => local >= a.Data.ToDateTime(a.Inicio).AddHours(-1)).ToList();
+            var iniciadas = disponiveis.Where(a => a.Inicio <= hora).ToList();
+            if (iniciadas.Count > 1)
+                throw new RegraException(409, "Há aulas simultâneas na sua matrícula. Solicite à gestão o QR Code da aula correta.");
+            aulaId = (iniciadas.SingleOrDefault() ?? disponiveis.OrderBy(a => a.Inicio).ThenBy(a => a.Id).FirstOrDefault())?.Id
+                ?? throw new RegraException(409, "Você não possui aula disponível para entrada neste horário.");
+        }
+        await TravaBanco.Recurso(db, $"aula:{aulaId}");
+        var aula = await db.Aulas.SingleAsync(a => a.Id == aulaId);
         if (aula.Cancelada || aula.FrequenciaFechada || aula.Data != DateOnly.FromDateTime(local) || TimeOnly.FromDateTime(local) > aula.Fim || local < aula.Data.ToDateTime(aula.Inicio).AddHours(-1))
             throw new RegraException(409, "A entrada desta aula não está disponível.");
         await TravaBanco.Aluno(db, alunoId);

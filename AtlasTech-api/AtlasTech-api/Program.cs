@@ -65,6 +65,20 @@ builder.Services.AddSwaggerGen(o =>
     o.AddSecurityRequirement(d => new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", d)] = [] });
 });
 var app = builder.Build();
+if (args.Contains("--atualizar-qr-geral"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<GestaoAtrasoContext>();
+    using var recurso = typeof(ChegadaService).Assembly.GetManifestResourceStream("AtualizarQrGeral.sql")
+        ?? throw new InvalidOperationException("Script de atualização do QR geral não encontrado.");
+    using var leitor = new StreamReader(recurso);
+    var sql = await leitor.ReadToEndAsync();
+    foreach (var batch in System.Text.RegularExpressions.Regex.Split(sql, @"(?m)^GO\s*$"))
+        if (!string.IsNullOrWhiteSpace(batch))
+            await db.Database.ExecuteSqlRawAsync(batch);
+    Console.WriteLine("Banco atualizado para o QR Code geral. Registros existentes preservados.");
+    return;
+}
 if (args.Contains("--export-schema"))
 {
     using var scope = app.Services.CreateScope();

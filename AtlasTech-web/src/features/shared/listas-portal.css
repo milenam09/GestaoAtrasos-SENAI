@@ -1,0 +1,50 @@
+/* Listagens compartilhadas de professor e gestor. Não altera os menus. */
+.portal-menu-layout .aluno-area:has(> .portal-listas) { padding: 28px 36px 40px; background: #f8faff !important; color: #0b203a; }
+.portal-menu-layout .aluno-area .portal-listas .professor-header { position: relative; display: block; padding-left: 16px; margin: 0 0 28px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-header::before { content: ""; display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: #ed0011; }
+.portal-menu-layout .aluno-area .portal-listas h1 { font-size: 30px; line-height: 1.4; font-weight: 700; }
+.portal-menu-layout .aluno-area .portal-listas .professor-header p { font-size: 15px; line-height: 1.5; margin-top: 6px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-filtros { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-busca { flex: 1; min-width: 200px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-busca input,
+.portal-menu-layout .aluno-area .portal-listas .professor-filtros > select { height: 48px; font-size: 14px; font-weight: 400; border: 1px solid #d6deec; border-radius: 10px; background: #fff; }
+.portal-menu-layout .aluno-area .portal-listas .professor-filtros > select { width: 21%; min-width: 140px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-filtros > button { min-height: 48px; font-size: 14px; padding: 10px 16px; border-radius: 8px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-toolbar { display: flex; justify-content: flex-end; margin: 0 0 22px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 20px; border-radius: 9px; font-size: 14px; font-weight: 600; color: #fff; background: #ed0011; text-decoration: none; white-space: nowrap; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-botao-pequeno { font-size: 13px; padding: 8px 16px; }
+.portal-menu-layout .aluno-area .portal-listas .tabela { border: 1px solid #dce4f0; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px #102b5010; }
+.portal-menu-layout .aluno-area .portal-listas table { min-width: 820px; table-layout: auto; }
+.portal-menu-layout .aluno-area .portal-listas th { padding: 18px 16px; height: 56px; font-size: 13px; font-weight: 600; line-height: 1.5; background: #e6effc; color: #0b203a; border-color: #e6ebf4; }
+.portal-menu-layout .aluno-area .portal-listas td { padding: 16px; height: 72px; font-size: 14px; font-weight: 400; line-height: 1.5; background: #fff; border-color: #e6ebf4; }
+.portal-menu-layout .aluno-area .portal-listas .professor-badge { min-width: 80px; padding: 6px 10px; font-size: 12px; font-weight: 500; border-radius: 20px; text-align: center; }
+.portal-menu-layout .aluno-area .portal-listas .professor-ver { min-width: 44px; min-height: 44px; padding: 8px; border-radius: 50%; color: #0b2636; background: #edf3fd; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-mais { min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #0b203a; font-size: 21px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-paginacao { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 400; margin-top: 16px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-paginacao > div { gap: 6px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-paginacao button { min-width: 34px; min-height: 44px; padding: 6px 10px !important; font-size: 14px; border-radius: 9px; }
+.portal-menu-layout .aluno-area .portal-listas .professor-paginacao button:not(.atual) { background: #fff; color: #395475; border: 1px solid #d6deec; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-filtros-extras { display: flex; align-items: end; gap: 18px; padding: 18px; margin-bottom: 22px; background: #fff; border: 1px solid #dce4f0; border-radius: 12px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-filtros-extras label { flex: 1; min-width: 0; font-size: 13px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 16px; margin-bottom: 30px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros label { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; font-size: 13px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros select { width: 100%; min-height: 48px; font-size: 14px; border: 1px solid #d6deec; border-radius: 9px; background: #fff; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros button { min-height: 48px; font-size: 14px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-posicao { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; background: #8494a6; font-weight: 600; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-posicao.boa { background: #009e3b; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-posicao.risco { background: #f7476c; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-detalhes-link { font-size: 24px; padding: 8px 16px; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-nota-ranking { font-size: 12px; color: #526580; margin: 20px 0; }
+.portal-menu-layout .aluno-area .portal-listas .gestor-botao-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; border: 1px solid #ed0011; border-radius: 8px; color: #d30012; font-size: 14px; background: #fff; }
+@media(max-width:1200px) { .portal-menu-layout .aluno-area .portal-listas .professor-filtros > .professor-busca { flex-basis: 100%; } }
+@media(max-width:1100px) { .portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros { grid-template-columns: 1fr 1fr; } }
+@media(max-width:700px) {
+  .portal-menu-layout .aluno-area:has(> .portal-listas) { padding: 24px 16px 32px; }
+  .portal-menu-layout .aluno-area .portal-listas h1 { font-size: 25px; }
+  .portal-menu-layout .aluno-area .portal-listas .professor-header p { font-size: 13px; }
+  .portal-menu-layout .aluno-area .portal-listas .professor-filtros { gap: 12px; }
+  .portal-menu-layout .aluno-area .portal-listas .professor-filtros > select { min-width: 0; flex: 1; width: calc(50% - 6px); font-size: 13px; }
+  .portal-menu-layout .aluno-area .portal-listas .professor-paginacao { align-items: flex-start; flex-direction: column; font-size: 12px; }
+  .portal-menu-layout .aluno-area .portal-listas .gestor-ranking-filtros { grid-template-columns: 1fr; }
+  .portal-menu-layout .aluno-area .portal-listas .gestor-filtros-extras { flex-direction: column; align-items: stretch; }
+}

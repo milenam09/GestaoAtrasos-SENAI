@@ -147,6 +147,10 @@ details {
   width: 100%;
   max-width: 460px;
 }
+.login-real .logo {
+  display: block;
+  margin: -8px auto 28px;
+}
 .tabela {
   overflow: auto;
   border: 1px solid #dce1e7;
@@ -209,6 +213,18 @@ th {
   font-weight: bold;
   overflow-wrap: anywhere;
 }
+.usuarios-confirmacao {
+  padding: 14px 16px;
+  border: 1px solid #b4ddc4;
+  border-radius: 8px;
+  background: #edf9f1;
+  color: #205c36;
+  line-height: 1.6;
+}
+.usuarios-orientacao-senha { font-size: 13px; line-height: 1.6; color: #526580; }
+.campo-senha { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.campo-senha input { flex: 1; min-width: 0; width: 0; }
+.campo-senha button { flex-shrink: 0; min-width: 76px; min-height: 44px; padding: 8px 12px; font-size: 13px; }
 small {
   line-height: 1.5;
 }

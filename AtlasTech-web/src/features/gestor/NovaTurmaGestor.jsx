@@ -173,6 +173,8 @@ export default function NovaTurmaGestor() {
                 minutos.
               </p>
             </div>
+          </section>
+          <section className="gestor-form-painel">
             <h2 className="gestor-agenda-titulo">
               <Icon nome="calendario" size={27} /> Agenda de aulas
             </h2>
@@ -252,6 +254,7 @@ export default function NovaTurmaGestor() {
               </p>
             </div>
             {erro && <p role="alert">{erro}</p>}
+          </section>
             <div className="gestor-form-acoes">
               <Link className="gestor-botao-outline" to={base + "/turmas"}>
                 Cancelar
@@ -260,7 +263,6 @@ export default function NovaTurmaGestor() {
                 {busy ? "Salvando…" : "Salvar turma"}
               </button>
             </div>
-          </section>
         </fieldset>
       </form>
     </>

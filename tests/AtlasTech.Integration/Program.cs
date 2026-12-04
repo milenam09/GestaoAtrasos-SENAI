@@ -180,6 +180,8 @@ public static class Runner
                 await db.SaveChangesAsync();
             }
 
+            await Servico(async(d,a)=>{await d.Database.ExecuteSqlRawAsync("ALTER TABLE dbo.SessoesQrCode DROP CONSTRAINT FK_SessoesQrCode_Aulas_AulaId; DROP INDEX IX_SessoesQrCode_AulaId ON dbo.SessoesQrCode; ALTER TABLE dbo.SessoesQrCode ALTER COLUMN AulaId int NOT NULL; ALTER TABLE dbo.SessoesQrCode ADD CONSTRAINT FK_SessoesQrCode_Aulas_AulaId FOREIGN KEY(AulaId) REFERENCES dbo.Aulas(Id); CREATE INDEX IX_SessoesQrCode_AulaId ON dbo.SessoesQrCode(AulaId);");var migracao=await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory,"Banco de Dados","AtualizarQrGeral.sql"));for(var vez=0;vez<2;vez++)foreach(var batch in System.Text.RegularExpressions.Regex.Split(migracao,@"(?m)^GO\s*$"))if(!string.IsNullOrWhiteSpace(batch))await d.Database.ExecuteSqlRawAsync(batch);return 0;});
+            Check(true,"Migração do QR geral converte banco anterior e pode ser reaplicada");
             var a1 = await Aula(1, 1);
             clock.Dia(1);
             var token = await Token(a1);
@@ -314,6 +316,28 @@ public static class Runner
             }
 
             Check(await Servico((d, a) => d.OrdensServico.CountAsync(o => o.AlunoId == 2)) == 2, "Três novos pontos iniciam uma nova OS após encerramento");
+            var horarioAnterior = clock.Agora;
+            clock.Dia(9,7,59);
+            var geralAula1=await Aula(1,9);var geralAula2=await Aula(2,9);
+            async Task<string> Geral() => await Servico(async(d,a)=>{using var json=JsonDocument.Parse(JsonSerializer.Serialize(await Chegada(d,a).EmitirGeral(User(1,Perfis.Admin))));return json.RootElement.GetProperty("token").GetString()!;});
+            var geral = await Geral();
+            var validadeGeral=await Servico((d,a)=>d.SessoesQrCode.Where(s=>s.AulaId==null&&!s.Revogado).Select(s=>new{s.EmitidoEm,s.ExpiraEm}).SingleAsync());
+            Check(validadeGeral.ExpiraEm-validadeGeral.EmitidoEm==TimeSpan.FromMinutes(15),"QR geral tem validade de quinze minutos");
+            var geralAluno1=await Chegar(2,geralAula1,geral);
+            var geralAluno2=await Chegar(5,geralAula2,geral);
+            Check(geralAluno1.AulaId==geralAula1&&geralAluno2.AulaId==geralAula2&&geralAluno1.SessaoQrCodeId==geralAluno2.SessaoQrCodeId,"Mesmo QR geral resolve aulas diferentes pela matrícula autenticada");
+            Check((await Chegar(2,geralAula1,geral)).Id==geralAluno1.Id,"QR geral é idempotente por matrícula e aula");
+            await Falha(400,()=>Chegar(2,geralAula1,geral+"x"),"QR geral adulterado é rejeitado");
+            await Falha(409,()=>Chegar(3,geralAula1,geral),"QR geral não permite registro sem matrícula e aula vigentes");
+            var geralRevogado=geral;geral=await Geral();
+            await Falha(410,()=>Chegar(2,geralAula1,geralRevogado),"Novo QR geral revoga o anterior");
+            clock.Agora=clock.Agora.AddMinutes(15);
+            await Falha(410,()=>Chegar(2,geralAula1,geral),"QR geral é recusado após quinze minutos");
+            clock.Dia(9,6,30);geral=await Geral();
+            await Falha(409,()=>Chegar(2,geralAula1,geral),"QR geral respeita a janela de entrada da aula");
+            await Falha(403,()=>Servico((d,a)=>Chegada(d,a).EmitirGeral(User(3,Perfis.Professor))),"Professor não emite QR geral");
+            await Servico(async(d,a)=>{await d.Presencas.Where(p=>p.AulaId==geralAula1||p.AulaId==geralAula2).ExecuteDeleteAsync();await d.Aulas.Where(a=>a.Id==geralAula1||a.Id==geralAula2).ExecuteDeleteAsync();return 0;});
+            clock.Agora=horarioAnterior;
             var apiDll = Path.GetFullPath(args[0]);
             var psi = new ProcessStartInfo("dotnet")
             {
@@ -430,6 +454,9 @@ public static class Runner
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/inicio",token:profToken)){var body=await r.Content.ReadAsStringAsync();using var json=JsonDocument.Parse(body);Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("totalAlunos").GetInt32()==1&&!body.Contains("outro"),"Início do professor agrega apenas os próprios alunos");}
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/turmas",token:profToken)){var body=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&body.Contains("C1")&&!body.Contains("S1"),"Minhas turmas não exibe turma de outro professor");}
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/alunos?ordem=frequencia",token:profToken)){var body=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&body.Contains("aluno")&&!body.Contains("outro"),"Lista e frequência dos alunos respeitam o vínculo docente");}
+            using(var r=await Http(http,HttpMethod.Post,"/api/ordens-servico",new{matriculaId=1,motivo="Tentativa de criação pelo professor"},profToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"Professor não cria acolhimento pela API");
+            using(var r=await Http(http,HttpMethod.Get,"/api/professor/alunos?dias=30&ordem=melhores",token:profToken)){var body=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&!body.Contains("outro"),"Ranking do professor com período preserva escopo docente");}
+            using(var r=await Http(http,HttpMethod.Get,"/api/professor/acolhimentos?prioridade=Inexistente",token:profToken)){using var json=JsonDocument.Parse(await r.Content.ReadAsStringAsync());Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("total").GetInt32()==0,"Filtro de prioridade do professor é aplicado no servidor");}
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/alunos?turmaId=2",token:profToken)){var body=await r.Content.ReadAsStringAsync();using var json=JsonDocument.Parse(body);Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("total").GetInt32()==0,"Filtro por turma alheia não permite contornar isolamento");}
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/acolhimentos",token:profToken)){var body=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&!body.Contains("outro"),"Fila de acolhimentos preserva escopo e sigilo");}
             using(var r=await Http(http,HttpMethod.Get,"/api/professor/relatorios?inicio=2026-11-01&fim=2026-11-30",token:profToken)){var body=await r.Content.ReadAsStringAsync();using var json=JsonDocument.Parse(body);Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("total").GetInt32()==7,"Relatório do professor conta sete ocorrências sem somar as da outra turma");}
@@ -437,6 +464,15 @@ public static class Runner
             using(var r=await Http(http,HttpMethod.Get,"/api/gestao/inicio",token:profToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"Professor não acessa painel de gestão");
             using(var r=await Http(http,HttpMethod.Get,"/api/gestao/turmas",token:alunoToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"Aluno não acessa turmas de gestão");
             using(var r=await Http(http,HttpMethod.Get,"/api/gestao/turmas",token:aqvToken)){var text=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&text.Contains("C1")&&text.Contains("S1"),"Gestão consulta turmas dos dois modelos de ensino");}
+            using(var r=await Http(http,HttpMethod.Post,"/api/qrcode/geral",new{},profToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"API de QR geral rejeita professor");
+            using(var r=await Http(http,HttpMethod.Post,"/api/qrcode/geral",new{},alunoToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"API de QR geral rejeita aluno");
+            using(var r=await Http(http,HttpMethod.Post,"/api/qrcode/geral",new{},aqvToken)){using var json=JsonDocument.Parse(await r.Content.ReadAsStringAsync());Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("codigo").GetString()!.Length==8&&json.RootElement.TryGetProperty("token",out _),"Gestão emite QR geral real sem selecionar aula");}
+            using(var r=await Http(http,HttpMethod.Get,"/api/gestao/resumo",token:aqvToken))
+            {using var json=JsonDocument.Parse(await r.Content.ReadAsStringAsync());Check(r.IsSuccessStatusCode&&json.RootElement.GetProperty("totalAlunos").GetInt32()>0&&json.RootElement.TryGetProperty("ranking",out _),"Resumo gestor fornece alunos, turmas e ranking reais");}
+            using(var r=await Http(http,HttpMethod.Get,"/api/gestao/resumo",token:profToken))Check(r.StatusCode==HttpStatusCode.Forbidden,"Resumo gestor mantém restrição por perfil");
+            foreach(var ordemRanking in new[]{"melhores","frequencia","nome","nome-desc"})
+            {using var r=await Http(http,HttpMethod.Get,"/api/gestao/alunos?dias=30&ordem="+ordemRanking,token:aqvToken);using var json=JsonDocument.Parse(await r.Content.ReadAsStringAsync());var alunos=json.RootElement.GetProperty("items").EnumerateArray().ToArray();Check(r.IsSuccessStatusCode&&alunos.Length>0,"Ranking consulta período e ordenação "+ordemRanking);if(ordemRanking is "melhores" or "frequencia"){var taxas=alunos.Where(a=>a.GetProperty("totalRegistros").GetInt32()>0).Select(a=>(double)a.GetProperty("presencas").GetInt32()/a.GetProperty("totalRegistros").GetInt32()).ToArray();Check(taxas.SequenceEqual(ordemRanking=="melhores"?taxas.OrderByDescending(x=>x):taxas.OrderBy(x=>x)),"Ranking ordena pela frequência calculada no SQL");}}
+            using(var r=await Http(http,HttpMethod.Get,"/api/gestao/alunos?dias=0",token:aqvToken))Check(r.StatusCode==HttpStatusCode.BadRequest,"Ranking rejeita período inválido");
             foreach(var endpoint in new[]{"inicio","alunos","ordens","relatorios?inicio=2026-11-01&fim=2026-11-30"})
             {using var r=await Http(http,HttpMethod.Get,"/api/gestao/"+endpoint,token:aqvToken);var text=await r.Content.ReadAsStringAsync();Check(r.IsSuccessStatusCode&&!text.Contains("NOTA-RESTRITA"),"Painel gestão "+endpoint+" responde sem incluir notas privadas nos agregados");}
             var novaTurma=new{curso="Curso de integração",sigla="GEST",periodo="2º semestre de 2026",turno="Noturno",modeloEnsinoId=1,sala="Laboratório 04",capacidade=24,inicio="2026-12-07",fim="2026-12-14",horarios=new[]{new{dia=1,inicio="18:30:00",fim="22:00:00"},new{dia=1,inicio="18:30:00",fim="22:00:00"}}};
@@ -463,6 +499,17 @@ public static class Runner
                 Check(r.StatusCode == HttpStatusCode.NoContent, "Usuário altera a própria senha com validação da anterior");
             using (var r = await Http(http, HttpMethod.Get, "/api/sessao", token: alunoToken))
                 Check(r.StatusCode == HttpStatusCode.Unauthorized, "Troca de senha invalida tokens anteriores");
+            using(var r=await Http(http,HttpMethod.Post,"/api/Login",new{email="aluno@teste.invalid",senha="TesteForte!2026"}))Check(r.StatusCode==HttpStatusCode.Unauthorized,"Senha anterior deixa de entrar após troca no perfil");
+            var tokenNovaSenha=await Login(http,"aluno@teste.invalid","SenhaNovaForte!2026");
+            using(var r=await Http(http,HttpMethod.Get,"/api/sessao",token:tokenNovaSenha))Check(r.IsSuccessStatusCode,"Senha nova do perfil autentica e abre a sessão");
+            var adminSenhaToken=await Login(http,"admin@teste.invalid","TesteForte!2026");
+            var tipoAlunoSenha=await Servico((d,a)=>d.Usuarios.Where(u=>u.IdUsuario==2).Select(u=>u.TipoUsuario).SingleAsync());
+            using(var r=await Http(http,HttpMethod.Put,"/api/Usuario/2",new{nome="aluno",email="aluno@teste.invalid",tipoUsuario=tipoAlunoSenha,senha="          "},adminSenhaToken))Check(r.StatusCode==HttpStatusCode.BadRequest,"Administração rejeita senha composta apenas por espaços");
+            using(var r=await Http(http,HttpMethod.Put,"/api/Usuario/2",new{nome="aluno",email="aluno@teste.invalid",tipoUsuario=tipoAlunoSenha,senha="SenhaAdminNova!2026"},adminSenhaToken))Check(r.IsSuccessStatusCode,"Administrador salva a nova senha do aluno");
+            using(var r=await Http(http,HttpMethod.Get,"/api/sessao",token:tokenNovaSenha))Check(r.StatusCode==HttpStatusCode.Unauthorized,"Troca pela administração invalida sessão anterior do aluno");
+            using(var r=await Http(http,HttpMethod.Post,"/api/Login",new{email="aluno@teste.invalid",senha="SenhaNovaForte!2026"}))Check(r.StatusCode==HttpStatusCode.Unauthorized,"Senha anterior é rejeitada após redefinição pelo administrador");
+            var tokenAdminNovaSenha=await Login(http,"aluno@teste.invalid","SenhaAdminNova!2026");
+            using(var r=await Http(http,HttpMethod.Get,"/api/sessao",token:tokenAdminNovaSenha))Check(r.IsSuccessStatusCode,"Senha redefinida pelo administrador autentica o aluno");
             await using (var d = Db())
             {
                 var seed = await File.ReadAllTextAsync(Path.Combine(Environment.CurrentDirectory, "Banco de Dados", "Seed.sql"));

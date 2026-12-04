@@ -31,6 +31,7 @@ try {
       "ocorrencias",
       "turmas",
       "alunos",
+      "alunos/ranking",
       "relatorios",
       "turmas/nova",
       "ocorrencias/nova",
@@ -61,7 +62,7 @@ try {
         (await page
           .getByRole("navigation", { name: "Menu do gestor" })
           .getByRole("link")
-          .count()) !== 6
+          .count()) !== 7
       )
         throw Error("Menu incompleto");
       if (rota === "turmas/nova") {

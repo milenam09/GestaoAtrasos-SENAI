@@ -96,7 +96,7 @@ export default function RelatoriosProfessor({
   }
   return (
     <>
-      <div className={gestor ? undefined : "professor-relatorio-topo"}>
+      <div className="professor-relatorio-topo">
         <Header
           titulo="Relatórios"
           subtitulo="Acompanhe os indicadores e gere relatórios dos seus alunos."
@@ -324,7 +324,7 @@ export default function RelatoriosProfessor({
               </div>
               {gestor ? (
                 <section className="gestor-ranking">
-                  <h2>Alunos com mais ocorrências</h2>
+                  <header><h2>Alunos com mais ocorrências</h2><Link to="../alunos/ranking">Ver todos →</Link></header>
                   <Tabela
                     colunas={[
                       "Posição",

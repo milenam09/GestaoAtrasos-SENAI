@@ -10,7 +10,7 @@ API .NET 10/EF Core/SQL Server em `AtlasTech-api`, cliente React/Vite em `AtlasT
 - Pontos adicionais são vinculados à OS aberta. Depois do encerramento, três novas ocorrências ainda não vinculadas iniciam outro ciclo. Ocorrências já tratadas nunca são reutilizadas para abrir outra OS.
 - Aprovar um documento retira o ponto da ocorrência correspondente; múltiplos documentos não provocam múltiplos descontos. A OS permanece no histórico e precisa de encerramento formal pela equipe.
 - Apenas aulas explicitamente cadastradas e não canceladas geram frequência. Após o término, o professor/equipe fecha a frequência; alunos sem chegada recebem falta. Não há job que presuma faltas antes do fechamento.
-- O QR dura 30 segundos, é emitido pelo servidor e vinculado a aula, unidade e totem. A reemissão revoga o anterior. O mesmo aluno só pode registrar uma chegada por aula.
+- O QR geral do gestor dura 15 minutos e atende todos os alunos. A leitura autenticada identifica a aula da matrícula dentro da janela de entrada. Gerar outro código revoga o anterior. A API mantém o QR específico por aula de 30 segundos. O mesmo aluno só pode registrar uma chegada por aula.
 - O horário oficial usa o servidor e o fuso America/Sao_Paulo. O horário previsto e a matrícula ficam gravados na presença.
 - Atraso fica pendente de liberação por professor da turma ou gestão. Presença pontual fica liberada.
 - Fluxo de OS: Aberta → Em atendimento → Aguardando família → Concluída; pode retornar de Aguardando família para Em atendimento. Conclusão exige parecer compartilhado. Professor registra ciência.
@@ -65,7 +65,7 @@ npm run dev
 5. Professor acompanha liberação, fecha frequência após a aula e recebe as OS da sua turma.
 6. AQV/Coordenação registra atendimento, analisa justificativas, conclui com parecer; professor confirma ciência.
 
-Em celulares, a câmera exige contexto seguro HTTPS (localhost é exceção do navegador). QR temporário reduz reutilização, mas uma foto compartilhada dentro dos 30 segundos ainda pode ser utilizada; confirmação física na portaria continua necessária.
+Em celulares, a câmera exige contexto seguro HTTPS (localhost é exceção do navegador). QR temporário reduz reutilização, mas uma foto compartilhada dentro da validade ainda pode ser utilizada; confirmação física na portaria continua necessária.
 
 ## Estrutura
 
@@ -98,3 +98,22 @@ npm run check:sources
 Os testes criam banco com nome aleatório `AtlasTech_Test_*`, aplicam o SQL completo e removem apenas esse banco e seus arquivos temporários ao terminar. Cobrem expiração/adulteração/revogação de QR, outra turma, idempotência, concorrência, falta, pontos alternados, políticas idênticas de modelos, OS única e novo ciclo, aprovação, anexo sigiloso, RBAC, ciência, invalidação de tokens, seed e atualização legada. Leitura física da câmera e configuração de HTTPS devem ser conferidas no dispositivo de uso.
 
 Os exports do Figma e registros de consolidação permanecem em `AtlasTech-web/figma` e `docs` como referências. O comando direto de scaffold para o LocalDB deste computador está em `AtlasTech-api/AtlasTech-api/SCAFFOLD.md`.
+### Atualização do QR geral
+
+Antes de iniciar a nova API em banco existente, execute `Banco de Dados/AtualizarQrGeral.sql` (também incluído em AtualizarLegado.sql e AtualizarCamposGestao.sql). A alteração permite sessão QR sem aula fixa e preserva os registros existentes. `POST /api/qrcode/geral` é exclusivo da gestão; o QR é criado apenas ao clicar em Gerar QR Code e não se renova automaticamente.
+## Teste no iPhone pelo Wi-Fi (HTTPS local)
+
+As telas foram revisadas em 320, 390 e 768 px, com cenário adicional de celular na horizontal (844 × 390). O script `AtlasTech-web/scripts/verificar-responsividade.mjs` percorre as rotas dos cinco perfis com dados simulados; defina `PLAYWRIGHT_MODULE` e, se necessário, `ATLAS_VISUAL_URL`. Os relatórios ficam em `TestResults/mobile`.
+
+Para preparar um acesso temporário na mesma rede, na pasta `AtlasTech-web`:
+
+```powershell
+./scripts/preparar-https-local.ps1 -Ip SEU_IP_DO_WIFI
+npm run dev:mobile
+```
+
+O script cria um certificado de servidor de 14 dias, assinado por uma autoridade local de 30 dias. A chave da autoridade é descartada; a chave do servidor e a configuração ficam em `.certificados.local` e `.env.mobile.local`, ignoradas pelo Git e bloqueadas no servidor de arquivos do Vite. Não envie a chave para o celular. Não há instalação automática de certificados nem publicação na internet.
+
+Acesse `http://SEU_IP_DO_WIFI:5180` no Safari do iPhone. Essa porta entrega somente instruções e o certificado **público**. Instale o perfil SENAI Teste Local e habilite a confiança em Ajustes → Geral → Sobre → Ajustes de Confiança de Certificado, conforme https://support.apple.com/pt-br/102390. Depois abra `https://SEU_IP_DO_WIFI:5174`, entre com a conta do aluno e permita a câmera. A API continua em localhost:5154, acessada pelo proxy HTTPS de mesma origem. O servidor HTTP habitual não é alterado.
+
+Ao terminar, remova o perfil local do iPhone e encerre `dev:mobile`. Se o IP do computador mudar ou o certificado vencer, a configuração precisa ser refeita. A rede pode bloquear conexões entre dispositivos; não é necessário desabilitar o firewall nem ignorar avisos de certificado.

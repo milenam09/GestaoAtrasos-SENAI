@@ -94,7 +94,7 @@ GO
 
 CREATE TABLE [SessoesQrCode] (
     [Id] uniqueidentifier NOT NULL,
-    [AulaId] int NOT NULL,
+    [AulaId] int NULL,
     [Unidade] nvarchar(30) NOT NULL,
     [Totem] nvarchar(80) NOT NULL,
     [TokenHash] nvarchar(64) NOT NULL,

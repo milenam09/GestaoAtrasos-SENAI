@@ -337,6 +337,14 @@
 .aluno-tela-padrao .aluno-camera-placeholder {
   gap: 14px;
 }
+.aluno-tela-padrao .aluno-camera.ativa {
+  height: auto;
+  min-height: 190px;
+  width: 480px;
+}
+.aluno-camera.ativa #camera-aluno { width: 100%; }
+.aluno-camera.ativa video { display: block; max-width: 100%; height: auto; }
+.aluno-tela-padrao .aluno-camera-status { font-size: 13px; line-height: 1.6; color: #526580; margin: 12px auto; max-width: 480px; }
 .aluno-tela-padrao .aluno-camera-placeholder::before {
   width: 250px;
   height: 146px;

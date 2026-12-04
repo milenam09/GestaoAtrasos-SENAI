@@ -34,3 +34,7 @@ O início segue a referência de acompanhamento escolar, com indicadores neutros
 As demais telas do professor receberam o mesmo padrão de tabelas, filtros, botões, selos e perfil. Acolhimentos exibe prioridade quando ela existe na API. As permissões permanecem: professor solicita cadastro de turma à gestão, abre OS para seus alunos e confirma ciência do retorno.
 
 Conferência: build/lint/imports; seis telas em 1491 × 1055, 1024 × 768 e 360 × 800; filtros de frequência, detalhes de aluno, nova OS, ciência, contato, período personalizado e CSV. Relatórios sem dados, com erro e resposta inválida também foram conferidos. Gráficos com muitas turmas têm rolagem interna e valores visíveis. O menu das sete rotas do aluno e o relatório do gestor foram conferidos após compartilhar os componentes. Dados e mutações de teste ficaram somente no navegador, sem gravar no banco do usuário.
+
+## Listagens padronizadas com gestor
+
+Acolhimentos e Turmas compartilham ListaAcolhimentos.jsx, ListaTurmas.jsx e listas-portal.css com o gestor. Professor não possui criação de acolhimento nem de turma; POST /ordens-servico exige perfil de gestão. O detalhe do professor mantém o retorno compartilhado da AQV e a confirmação de ciência. Alunos e o ranking usam os mesmos componentes dos dois perfis, mantendo endpoints /professor, filtros de turma/status/período e escopo das matrículas vinculadas.

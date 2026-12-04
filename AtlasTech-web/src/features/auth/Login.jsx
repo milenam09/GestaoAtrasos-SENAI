@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth, inicioPerfil } from "./useAuth.js";
-import { Campo, Formulario } from "../shared/UI.jsx";
+import { Campo, CampoSenha, Formulario } from "../shared/UI.jsx";
 
 import logo from "../../assets/logosenai.jpg";
 export default function Login() {
@@ -30,11 +30,13 @@ export default function Login() {
             type="email"
             required
             autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
           />
-          <Campo
+          <CampoSenha
             titulo="Senha"
             name="senha"
-            type="password"
             required
             autoComplete="current-password"
           />

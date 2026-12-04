@@ -1,0 +1,111 @@
+/* Conteúdo da gestão usa os componentes e a escala do portal do professor.
+   O menu lateral continua definido exclusivamente pelo menu.css compartilhado. */
+.gestor-layout .gestor-area { background: #f8faff !important; color: #0b203a; }
+.gestor-layout .gestor-area button.gestor-ferramentas { background: transparent; color: #0b203a; padding: 8px; }
+.gestor-layout .gestor-area .professor-header { display: block; padding-left: 16px; }
+.gestor-layout .gestor-area .professor-header::before { display: block; }
+
+.gestor-layout .gestor-area h1 { font-size: 30px; }
+.gestor-layout .gestor-area .professor-header p { font-size: 15px; }
+.gestor-layout .gestor-toolbar { margin: 0 0 22px; }
+.gestor-layout .gestor-botao { min-height: 44px; border-radius: 9px; font-size: 14px; }
+.gestor-layout .gestor-botao-pequeno { font-size: 13px; padding: 8px 16px; }
+.gestor-layout .gestor-area .professor-filtros { margin-bottom: 28px; }
+.gestor-layout .gestor-area .professor-busca input,
+.gestor-layout .gestor-area .professor-filtros > select { background: #fff; border: 1px solid #d6deec; border-radius: 10px; height: 48px; }
+.gestor-layout .gestor-area .tabela { border-radius: 14px; border-color: #dce4f0; box-shadow: 0 3px 10px #102b5010; }
+.gestor-layout .gestor-area th,
+.gestor-layout .gestor-area .professor-tabela-alunos th { background: #e6effc; color: #0b203a; padding: 18px 16px; }
+.gestor-layout .gestor-area td,
+.gestor-layout .gestor-area .professor-tabela-alunos td { height: 72px; padding: 16px; border-color: #e6ebf4; }
+.gestor-layout .gestor-area .professor-badge { min-width: 80px; text-align: center; }
+.gestor-layout .gestor-area button.professor-ver { border-radius: 50%; background: #edf3fd; }
+.gestor-layout .gestor-area button.gestor-mais { background: transparent; color: #0b203a; }
+.gestor-layout .gestor-area .professor-paginacao button { border-radius: 9px; }
+.gestor-layout .gestor-area .professor-paginacao button:not(.atual) { background: #fff; color: #395475; border: 1px solid #d6deec; }
+.gestor-layout .gestor-area .professor-indicador,
+.gestor-layout .gestor-area .professor-relatorio-cards .professor-indicador { border-color: #dfe5f0; background: #fff; border-radius: 14px; box-shadow: 0 3px 10px #102b500a; }
+.gestor-layout .gestor-cards .professor-indicador { padding: 20px; text-align: center; }
+.gestor-layout .gestor-cards .professor-indicador h3 { font-size: 14px; justify-content: center; }
+.gestor-layout .gestor-cards .professor-indicador strong { display: block; font-size: 38px; margin: 12px 0 5px; }
+.gestor-layout .gestor-cards .professor-indicador p { font-size: 13px; color: #526580; }
+.gestor-layout .gestor-inicio-colunas { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+.gestor-layout .gestor-quadro { border: 1px solid #dfe5f0; border-radius: 16px; background: #fff; overflow: hidden; }
+.gestor-layout .gestor-quadro > header { padding: 18px; background: #17293f; color: #fff; border: 0; gap: 16px; }
+.gestor-layout .gestor-quadro > header h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.gestor-layout .gestor-quadro > header a { font-size: 12px; color: #fff; }
+.gestor-layout .gestor-prioridades { padding: 8px 20px; }
+.gestor-layout .gestor-prioridades > a { padding: 20px 0; gap: 16px; border-color: #e6ebf4; flex-wrap: wrap; }
+.gestor-layout .gestor-prioridades strong { font-size: 14px; }
+.gestor-layout .gestor-prioridades small { font-size: 12px; color: #526580; }
+.gestor-layout .gestor-prioridades .professor-badge { margin-left: auto; }
+.gestor-layout .gestor-prioridades .professor-badge.vermelho { background: #ffe1e5; color: #bc0010; }
+.gestor-layout .gestor-sigla { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 12px; background: #edf0f6; font-weight: 700; }
+.gestor-layout .gestor-ranking-inicio { padding: 8px 20px; }
+.gestor-layout .gestor-ranking-inicio > a { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e6ebf4; flex-wrap: wrap; }
+.gestor-layout .gestor-ranking-inicio > a:last-child { border: 0; }
+.gestor-layout .gestor-ranking-inicio strong { font-size: 14px; flex: 1; }
+.gestor-layout .gestor-ranking-inicio small { color: #526580; }
+.gestor-layout .gestor-ranking-inicio > a > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #edf0f6; font-weight: 700; }
+.gestor-layout a.gestor-alerta { padding: 22px; margin-top: 28px; border: 1px solid #ed0011; border-radius: 14px; background: #fff0f2; color: #bc0010; }
+.gestor-layout .gestor-alerta strong { font-size: 18px; }
+.gestor-layout .gestor-alerta p { font-size: 14px; color: #0b203a; margin-top: 5px; }
+.gestor-layout .gestor-alerta > span { font-size: 13px; }
+.gestor-layout .gestor-vazio { font-size: 14px; padding: 24px 10px; }
+.gestor-layout .gestor-form { max-width: none; }
+.gestor-layout .gestor-form-painel { border: 1px solid #dce4f0; border-radius: 14px; padding: 22px; box-shadow: 0 2px 8px #102b5008; margin-bottom: 20px; }
+.gestor-layout .gestor-form-painel h2 { font-size: 20px; gap: 14px; }
+.gestor-layout .gestor-form-painel h2 > b { background: #ed0011; }
+.gestor-layout .gestor-form label { font-size: 14px; font-weight: 600; }
+.gestor-layout .gestor-form input,
+.gestor-layout .gestor-form select,
+.gestor-layout .gestor-form textarea { font: inherit; font-size: 14px; font-weight: 400; border: 1px solid #cbd5e4; border-radius: 8px; background: #fcfdff; color: #17314d; }
+.gestor-layout .gestor-form input,
+.gestor-layout .gestor-form select { min-height: 46px; }
+.gestor-layout .gestor-form input:focus,
+.gestor-layout .gestor-form select:focus,
+.gestor-layout .gestor-form textarea:focus { outline: 2px solid #1f64ae; outline-offset: 2px; }
+.gestor-layout .gestor-aluno-selecionado { background: #eef2f7; border: 0; border-radius: 10px; }
+.gestor-layout .gestor-aluno-selecionado strong,
+.gestor-layout .gestor-aluno-selecionado p { font-size: 14px; }
+.gestor-layout .gestor-aluno-selecionado small { font-size: 12px; }
+.gestor-layout .gestor-limite { font-size: 11px; color: #526580; }
+.gestor-layout .gestor-form-acoes { margin-top: 24px; }
+.gestor-layout .gestor-area .gestor-botao-outline { min-height: 44px; border: 1px solid #ed0011; border-radius: 8px; color: #d30012; font-size: 14px; background: #fff; }
+.gestor-layout .gestor-agenda-titulo { padding-top: 0; margin-top: 0 !important; border: 0; }
+.gestor-layout .gestor-dica { border-radius: 8px; background: #fff0f2; color: #14304b; }
+.gestor-layout .gestor-dica p { font-size: 13px; }
+.gestor-layout .gestor-area .professor-graficos .professor-quadro { border-color: #dce4f0; border-radius: 14px; background: #fff; }
+.gestor-layout .gestor-ranking { border: 1px solid #dce4f0; border-radius: 14px; background: #fff; overflow: hidden; }
+.gestor-layout .gestor-ranking > header { display: flex; align-items: center; justify-content: space-between; padding: 18px; gap: 16px; }
+.gestor-layout .gestor-ranking h2 { font-size: 18px; }
+.gestor-layout .gestor-ranking > header a { color: #145ab4; font-size: 13px; }
+.gestor-layout .gestor-ranking .tabela { border: 0; border-radius: 0; }
+.gestor-layout .gestor-ranking-filtros { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: end; gap: 16px; margin-bottom: 30px; }
+.gestor-layout .gestor-ranking-filtros label { margin: 0; display: flex; flex-direction: column; font-size: 13px; gap: 8px; min-width: 0; }
+.gestor-layout .gestor-ranking-filtros select { width: 100%; min-height: 48px; font-size: 14px; border: 1px solid #d6deec; border-radius: 9px; background: #fff; }
+.gestor-layout .gestor-ranking-filtros button { min-height: 48px; }
+.gestor-layout .gestor-posicao { display: grid; place-items: center; border-radius: 50%; width: 30px; height: 30px; color: #fff; font-weight: 600; background: #8494a6; }
+.gestor-layout .gestor-posicao.boa { background: #009e3b; }
+.gestor-layout .gestor-posicao.risco { background: #f7476c; }
+.gestor-layout .gestor-detalhes-link { font-size: 24px; padding: 8px 16px; }
+.gestor-layout .gestor-nota-ranking { font-size: 12px; color: #526580; margin: 20px 0; }
+.gestor-layout .gestor-filtros-extras { padding: 18px; background: #fff; border: 1px solid #dce4f0; border-radius: 12px; }
+@media (max-width: 1100px) {
+  .gestor-layout .gestor-inicio-colunas { grid-template-columns: 1fr; }
+  .gestor-layout .gestor-ranking-filtros { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .gestor-layout .gestor-area h1 { font-size: 25px; }
+  .gestor-layout .gestor-area .professor-header p { font-size: 13px; }
+  .gestor-layout .gestor-form-painel { padding: 16px; }
+  .gestor-layout .gestor-form-painel h2 { font-size: 17px; }
+  .gestor-layout .gestor-quadro > header { flex-wrap: wrap; }
+  .gestor-layout .gestor-ranking-filtros { grid-template-columns: 1fr; }
+  .gestor-layout .gestor-cards .professor-indicador { padding: 16px 10px; }
+  .gestor-layout .gestor-cards .professor-indicador h3 { font-size: 12px; }
+  .gestor-layout .gestor-cards .professor-indicador strong { font-size: 30px; }
+  .gestor-layout .gestor-cards .professor-indicador p { font-size: 11px; }
+}
+
+.gestor-layout .gestor-area > h1 { border-left: 4px solid #ed0011; padding-left: 16px; }

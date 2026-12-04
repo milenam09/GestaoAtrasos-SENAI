@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mobile": "node scripts/iniciar-mobile.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",

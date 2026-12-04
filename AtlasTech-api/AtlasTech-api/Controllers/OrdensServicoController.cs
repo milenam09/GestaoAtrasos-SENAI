@@ -29,7 +29,7 @@ public class OrdensServicoController(GestaoAtrasoContext db, AcessoService acess
             select new { o.Id, o.MatriculaId, o.AlunoId, Aluno = u.Nome, o.Status, o.Motivo, o.AbertaEm, o.ConcluidaEm, o.RetornoProfessor, o.CienciaProfessorEm, o.Versao }).Skip((pagina - 1) * 50).Take(50).ToListAsync() });
     }
 
-    [HttpPost("ordens-servico"), Authorize(Roles = Perfis.Equipe)]
+    [HttpPost("ordens-servico"), Authorize(Roles = Perfis.Gestao)]
     public async Task<IActionResult> Abrir(OrdemRequest r) => Ok(await ordens.Abrir(User, r.MatriculaId, r.Motivo));
     [HttpGet("ordens-servico/{id:int}")]
     public async Task<IActionResult> Ordem(int id)

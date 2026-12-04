@@ -1,19 +1,8 @@
-import { useAuth, inicioPerfil } from "../auth/useAuth.js";
-import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Icon, ModalAluno } from "../aluno/Visual.jsx";
 export function Header({ titulo, subtitulo }) {
-  const { usuario } = useAuth();
   return (
     <header className="professor-header">
-      {usuario.perfil !== "Professor" && (
-        <Link
-          to={inicioPerfil(usuario.perfil) + "/inicio"}
-          aria-label="Voltar ao início"
-        >
-          <Icon nome="voltar" size={39} />
-        </Link>
-      )}
       <div>
         <h1>{titulo}</h1>
         <p>{subtitulo}</p>

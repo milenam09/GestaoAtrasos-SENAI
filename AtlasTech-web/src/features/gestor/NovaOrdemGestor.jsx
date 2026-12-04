@@ -14,7 +14,9 @@ export default function NovaOrdemGestor() {
   const [buscar, setBuscar] = useState(""),
     [aluno, setAluno] = useState(null),
     [busy, setBusy] = useState(false),
-    [erro, setErro] = useState("");
+    [erro, setErro] = useState(""),
+    [motivo, setMotivo] = useState(""),
+    [observacoes, setObservacoes] = useState("");
   const matriculas = useConsulta(
     "/gestao/matriculas?buscar=" + encodeURIComponent(buscar),
   );
@@ -150,9 +152,9 @@ export default function NovaOrdemGestor() {
                 </select>
               </label>
               <label>
-                Motivo detalhado
-                <textarea name="motivo" required maxLength={500} rows={3} />
-                <small className="gestor-limite">Até 500 caracteres</small>
+                Descrição detalhada
+                <textarea name="motivo" required maxLength={500} rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Descreva o motivo da ocorrência..." />
+                <small className="gestor-limite">{motivo.length}/500</small>
               </label>
               <label>
                 Data da ocorrência
@@ -206,9 +208,9 @@ export default function NovaOrdemGestor() {
               </label>
               <label className="gestor-linha-inteira">
                 Observações compartilhadas (opcional)
-                <textarea name="observacoes" maxLength={500} rows={3} />
+                <textarea name="observacoes" maxLength={500} rows={3} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Adicione observações adicionais..." />
                 <small className="gestor-limite">
-                  Até 500 caracteres. Registre informações sigilosas no
+                  {observacoes.length}/500 · Registre informações sigilosas no
                   atendimento restrito da OS.
                 </small>
               </label>
@@ -216,7 +218,7 @@ export default function NovaOrdemGestor() {
           </section>
           {erro && <p role="alert">{erro}</p>}
           <div className="gestor-form-acoes">
-            <Link className="gestor-botao" to={base + "/ocorrencias"}>
+            <Link className="gestor-botao-outline" to={base + "/ocorrencias"}>
               Cancelar
             </Link>
             <button type="submit" disabled={busy || !aluno}>

@@ -1,43 +1,51 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { enviar } from "../../services/api.js";
 import { Cabecalho, Icon } from "./Visual.jsx";
+import { useFluxoAtraso } from "./useFluxoAtraso.js";
 export default function LerQrAluno() {
   const [camera, setCamera] = useState(false);
   const [erro, setErro] = useState("");
+  const [validando, setValidando] = useState(false);
   const navigate = useNavigate();
+  const { iniciar, limpar } = useFluxoAtraso();
+  useEffect(() => { limpar(); }, [limpar]);
   useEffect(() => {
     if (!camera) return undefined;
     let ativo = true;
     let processado = false;
     let iniciou = false;
-    const leitor = new Html5Qrcode("camera-aluno");
+    const leitor = new Html5Qrcode("camera-aluno", {
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      useBarCodeDetectorIfSupported: false,
+      verbose: false,
+    });
     const start = leitor
       .start(
         { facingMode: "environment" },
         {
-          fps: 10,
-          qrbox: (width, height) => {
-            const side = Math.max(
-              60,
-              Math.floor(Math.min(width, height) * 0.7),
-            );
-            return { width: side, height: side };
+          fps: 12,
+          videoConstraints: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
           },
         },
         async (token) => {
           if (!ativo || processado) return;
           processado = true;
+          setValidando(true);
           try {
             const registro = await enviar("/chegadas", { token, motivo: "" });
-            if (ativo)
-              navigate("/aluno/registrar-atraso", {
-                state: { presenca: registro },
-              });
+            if (ativo) {
+              iniciar(registro);
+              navigate("/aluno/registrar-atraso", { replace: true });
+            }
           } catch (e) {
             if (ativo) {
               setErro(e.message);
+              setValidando(false);
               setCamera(false);
             }
           }
@@ -71,12 +79,12 @@ export default function LerQrAluno() {
         }
       });
     };
-  }, [camera, navigate]);
+  }, [camera, navigate, iniciar]);
   return (
     <div className="aluno-leitor aluno-tela-padrao">
       <Cabecalho
         titulo="Registrar Atraso"
-        subtitulo="Preencha os dados e informe o motivo do atraso para registrar a ocorrência."
+        subtitulo="Leia o QR Code da entrada para continuar e informar o motivo do seu atraso."
       />
       <section className="aluno-leitor-quadro">
         <QrDecorativo />
@@ -85,7 +93,7 @@ export default function LerQrAluno() {
           Aponte a câmera do seu celular para o QR Code <br />
           disponibilizado na entrada da unidade
         </p>
-        <div className="aluno-camera">
+        <div className={"aluno-camera" + (camera ? " ativa" : "")}>
           {camera ? (
             <div id="camera-aluno" />
           ) : (
@@ -108,10 +116,16 @@ export default function LerQrAluno() {
             </div>
           )}
         </div>
+        {camera && <p className="aluno-camera-status" role="status">{validando ? "QR Code reconhecido. Validando sua entrada…" : "Câmera ligada. Enquadre o QR Code inteiro e mantenha o celular parado por alguns instantes."}</p>}
         <button
           className="aluno-camera-botao"
           onClick={() => {
+            if (!window.isSecureContext) {
+              setErro("Para usar a câmera no celular, abra o sistema pelo endereço HTTPS fornecido pela escola.");
+              return;
+            }
             setErro("");
+            setValidando(false);
             setCamera((v) => !v);
           }}
         >

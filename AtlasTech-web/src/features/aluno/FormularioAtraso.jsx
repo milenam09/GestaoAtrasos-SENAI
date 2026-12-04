@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { Cabecalho, Icon } from "./Visual.jsx";
 import { api, enviar } from "../../services/api.js";
+import { useFluxoAtraso } from "./useFluxoAtraso.js";
 export default function FormularioAtraso() {
-  const location = useLocation();
   const navigate = useNavigate();
-  const presenca = location.state?.presenca;
+  const { presenca, limpar } = useFluxoAtraso();
   const [descricao, setDescricao] = useState("");
   const [motivo, setMotivo] = useState("");
   const [arquivo, setArquivo] = useState(null);
@@ -24,12 +24,15 @@ export default function FormularioAtraso() {
       (!["application/pdf", "image/jpeg", "image/png"].includes(f.type) ||
         f.size > 5 * 1024 * 1024)
     ) {
+      setArquivo(null);
       setErro("Selecione PDF, JPG ou PNG de até 5 MB.");
       return;
     }
     setArquivo(f || null);
     setErro("");
   }
+  if (!presenca?.id)
+    return <Navigate to="/aluno/registrar-chegada" replace />;
   return (
     <div className="aluno-formulario-pagina aluno-tela-padrao">
       <Cabecalho
@@ -46,7 +49,7 @@ export default function FormularioAtraso() {
           try {
             await enviar(
               `/presencas/${presenca.id}/motivo`,
-              { motivo: `${motivo}: ${descricao}`.trim() },
+              { motivo: [motivo, descricao.trim()].filter(Boolean).join(": ") },
               "PUT",
             );
             if (arquivo) {
@@ -55,7 +58,8 @@ export default function FormularioAtraso() {
               f.append("arquivo", arquivo);
               await api("/documentos", { method: "POST", body: f });
             }
-            navigate("/aluno/presencas");
+            limpar();
+            navigate("/aluno/presencas", { replace: true });
           } catch (error) {
             setErro(error.message);
           } finally {
@@ -77,7 +81,10 @@ export default function FormularioAtraso() {
               <select
                 required
                 value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
+                onChange={(e) => {
+                  setMotivo(e.target.value);
+                  setDescricao((valor) => valor.slice(0, Math.max(0, 498 - e.target.value.length)));
+                }}
               >
                 <option value="">Selecione o motivo do atraso</option>
                 {motivos.map((m) => (
@@ -109,7 +116,7 @@ export default function FormularioAtraso() {
               />
             </label>
             <small className="aluno-contador">
-              {descricao.length}/{498 - motivo.length}
+              {motivo.length + (descricao ? descricao.length + 2 : 0)}/500
             </small>
           </section>
           <section>
@@ -150,15 +157,6 @@ export default function FormularioAtraso() {
             </button>
           </div>
         </fieldset>
-        {!presenca?.id && (
-          <p role="status">
-            Para registrar seu atraso,{" "}
-            <Link to="/aluno/registrar-chegada">
-              leia primeiro o QR Code da entrada
-            </Link>
-            .
-          </p>
-        )}
         {erro && <p role="alert">{erro}</p>}
       </form>
     </div>

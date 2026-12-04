@@ -102,3 +102,18 @@ export function Campo({ titulo, name, children, ...props }) {
     </label>
   );
 }
+
+export function CampoSenha({ titulo, name, ...props }) {
+  const [visivel, setVisivel] = useState(false);
+  return (
+    <label>
+      {titulo}
+      <span className="campo-senha">
+        <input name={name} type={visivel ? "text" : "password"} aria-label={titulo} autoCapitalize="none" autoCorrect="off" spellCheck={false} {...props} />
+        <button type="button" aria-label={`${visivel ? "Ocultar" : "Mostrar"} ${titulo.toLowerCase()}`} aria-pressed={visivel} onClick={() => setVisivel(!visivel)}>
+          {visivel ? "Ocultar" : "Mostrar"}
+        </button>
+      </span>
+    </label>
+  );
+}

@@ -1,24 +1,24 @@
+import "../shared/listas-portal.css";
 import { useAuth, inicioPerfil } from "../auth/useAuth.js";
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useConsulta } from "../shared/useConsulta.js";
 import { Consulta, Tabela } from "../shared/UI.jsx";
 import { ModalAluno, Icon } from "../aluno/Visual.jsx";
 import { Header, Busca, Badge, Avatar, Ver, Paginacao } from "./UI.jsx";
 export default function AlunosProfessor({
   endpoint = "/professor/alunos",
-  gestor = false,
 }) {
   const { usuario } = useAuth();
   const base = inicioPerfil(usuario.perfil);
+  const navigate = useNavigate();
   const params = useParams();
   const [search] = useSearchParams();
   const [pagina, setPagina] = useState(1);
   const [buscar, setBuscar] = useState("");
   const [turma, setTurma] = useState(params.turmaId || "");
   const [status, setStatus] = useState("");
-  const [frequencia, setFrequencia] = useState(false);
-  const [ordem, setOrdem] = useState("ocorrencias");
+  const ordem = "ocorrencias";
   const [detalhe, setDetalhe] = useState(null);
   const turmas = useConsulta("/turmas");
   const q = useConsulta(
@@ -26,7 +26,7 @@ export default function AlunosProfessor({
     true,
   );
   return (
-    <>
+    <div className="portal-listas">
       <Header
         titulo="Alunos"
         subtitulo="Consulte os alunos das suas turmas e acompanhe o histórico de ocorrências."
@@ -76,69 +76,21 @@ export default function AlunosProfessor({
           ))}
         </select>
         <button
-          aria-expanded={frequencia}
-          onClick={() => setFrequencia((v) => !v)}
+          onClick={() => navigate(base + "/alunos/ranking")}
         >
           <Icon nome="turma" size={19} />
-          {frequencia ? (gestor ? "Fechar filtros" : "Ver lista") : "Filtros"}
+          Filtros
         </button>
       </div>
-      {frequencia && (
-        <div className="professor-frequencia-controles">
-          <label>
-            Ordenar por
-            <select
-              aria-label="Ordenar por"
-              value={ordem}
-              onChange={(e) => {
-                setOrdem(e.target.value);
-                setPagina(1);
-              }}
-            >
-              <option value="ocorrencias">Mais ocorrências</option>
-              <option value="frequencia">Menor frequência</option>
-              <option value="nome">Nome do aluno</option>
-            </select>
-          </label>
-          <p>Acompanhe a frequência registrada nas suas turmas.</p>
-        </div>
-      )}
       <Consulta consulta={q}>
         {(d) => (
           <>
             <div className="professor-tabela-alunos">
               <Tabela
-                colunas={
-                  !gestor && frequencia
-                    ? [
-                        "Posição",
-                        "Aluno",
-                        "Turma",
-                        "Frequência",
-                        "Atividades",
-                        "Engajamento",
-                        "Status",
-                        "Ações",
-                      ]
-                    : [
-                        "Nome",
-                        "Turmas",
-                        "Ocorrências",
-                        "Último Atraso",
-                        "Status",
-                        "Ações",
-                      ]
-                }
+                colunas={["Nome", "Turmas", "Ocorrências", "Último Atraso", "Status", "Ações"]}
                 itens={d?.items}
-                linha={(a, i) => (
+                linha={(a) => (
                   <tr key={a.matriculaId}>
-                    {!gestor && frequencia && (
-                      <td>
-                        <span className="professor-posicao">
-                          {(pagina - 1) * 10 + i + 1}
-                        </span>
-                      </td>
-                    )}
                     <td>
                       <span className="professor-aluno-nome">
                         <Avatar nome={a.nome} />
@@ -146,20 +98,6 @@ export default function AlunosProfessor({
                       </span>
                     </td>
                     <td>{a.turma}</td>
-                    {!gestor && frequencia ? (
-                      <>
-                        <td>
-                          {a.totalRegistros
-                            ? Math.round(
-                                (a.presencas * 100) / a.totalRegistros,
-                              ) + "%"
-                            : "—"}
-                        </td>
-                        <td title="Sem avaliações registradas">—</td>
-                        <td title="Sem avaliações registradas">—</td>
-                      </>
-                    ) : (
-                      <>
                         <td>{a.ocorrencias}</td>
                         <td>
                           {a.ultimoAtraso
@@ -168,8 +106,6 @@ export default function AlunosProfessor({
                               ).toLocaleDateString("pt-BR")
                             : "—"}
                         </td>
-                      </>
-                    )}
                     <td>
                       <Badge valor={a.status} />
                     </td>
@@ -208,7 +144,7 @@ export default function AlunosProfessor({
           </Link>
         </ModalAluno>
       )}
-    </>
+    </div>
   );
 }
 

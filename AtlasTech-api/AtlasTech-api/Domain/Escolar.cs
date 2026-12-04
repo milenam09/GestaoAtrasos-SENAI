@@ -51,7 +51,7 @@ public class Aula
 public class SessaoQrCode
 {
     public Guid Id { get; set; }
-    public int AulaId { get; set; }
+    public int? AulaId { get; set; }
 
     [MaxLength(30)]
     public string Unidade { get; set; } = "1.34";

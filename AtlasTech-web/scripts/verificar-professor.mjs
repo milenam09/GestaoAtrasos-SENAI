@@ -63,19 +63,8 @@ try {
           fullPage: true,
         });
       }
-      if (rota === "turmas") {
-        await page.getByRole("button", { name: /Nova Turma/ }).click();
-        await page.getByRole("dialog").waitFor();
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").waitFor({ state: "detached" });
-      }
-      if (rota === "ocorrencias") {
-        await page
-          .getByRole("button", { name: "+ Nova OS", exact: true })
-          .click();
-        await page.getByRole("dialog").waitFor();
-        await page.keyboard.press("Escape");
-        await page.getByRole("dialog").waitFor({ state: "detached" });
+      if (rota === "turmas" || rota === "ocorrencias") {
+        if (await page.getByRole("button", { name: /Nova turma|Nova OS|Novo acolhimento/i }).count() || await page.getByRole("link", { name: /Nova turma|Nova OS|Novo acolhimento/i }).count()) throw new Error("Criação indevida no professor");
       }
       if (rota === "relatorios") {
         const download = page.waitForEvent("download");
@@ -87,7 +76,7 @@ try {
     }
   }
   if (errors.length) throw new Error(errors.join("\n"));
-  console.log("Professor: 14 capturas, diálogos e exportação conferidos.");
+  console.log("Professor: 14 capturas, criação indisponível e exportação conferidos.");
 } finally {
   await browser.close();
 }

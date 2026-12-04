@@ -1,3 +1,4 @@
+import RankingGestor from "./features/gestor/RankingGestor.jsx";
 import GestorLayout from "./features/gestor/GestorLayout.jsx";
 import InicioGestor from "./features/gestor/InicioGestor.jsx";
 import OrdensGestor from "./features/gestor/OrdensGestor.jsx";
@@ -34,6 +35,7 @@ import Aulas from "./features/turmas/Aulas.jsx";
 import Usuarios from "./features/identidade/Usuarios.jsx";
 
 import "./css/global/aplicacao.css";
+import "./css/global/mobile.css";
 function Inicio() {
   const { usuario, carregando } = useAuth();
   if (carregando) return <p>Validando sessão…</p>;
@@ -126,6 +128,7 @@ export default function App() {
                         element={<AlunosProfessor />}
                       />
                       <Route path="alunos" element={<AlunosProfessor />} />
+                      <Route path="alunos/ranking" element={<RankingGestor endpoint="/professor/alunos" />} />
                       <Route
                         path="relatorios"
                         element={<RelatoriosProfessor />}
@@ -164,6 +167,7 @@ export default function App() {
                       />
                     }
                   >
+                    <Route path="alunos/ranking" element={<RankingGestor />} />
                     <Route path="turmas" element={<TurmasGestor />} />
                     <Route path="turmas/nova" element={<NovaTurmaGestor />} />
                     <Route

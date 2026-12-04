@@ -14,6 +14,8 @@ public class PresencasController(GestaoAtrasoContext db, AcessoService acesso, C
 {
     [HttpPost("qrcode"), Authorize(Roles = Perfis.Gestao)]
     public async Task<IActionResult> Qr(QrRequest r) => Ok(await chegada.Emitir(User, r.AulaId, r.Totem));
+    [HttpPost("qrcode/geral"), Authorize(Roles = Perfis.Gestao)]
+    public async Task<IActionResult> QrGeral() => Ok(await chegada.EmitirGeral(User));
     [HttpPost("chegadas"), Authorize(Roles = Perfis.Aluno)]
     public async Task<IActionResult> Chegar(ChegadaRequest r) => Ok(await chegada.Registrar(User, r.Token, r.Motivo));
     [HttpGet("presencas")]

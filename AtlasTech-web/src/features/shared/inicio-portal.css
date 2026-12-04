@@ -1,0 +1,114 @@
+/* Padrão exclusivo das páginas iniciais, compartilhado pelos três perfis. */
+.portal-menu-layout .aluno-area:has(> .portal-inicio) {
+  padding: 30px 36px 40px;
+  background: #f8faff !important;
+  color: #0b203a;
+}
+.portal-menu-layout .aluno-area .portal-inicio { color: #0b203a; min-width: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-cabecalho {
+  position: relative; padding: 0 44px 0 16px; margin-bottom: 24px;
+}
+.portal-inicio-cabecalho::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px; border-radius: 4px; background: #ed0011;
+}
+.portal-menu-layout .aluno-area .portal-inicio h1 { font-size: 28px; font-weight: 700; line-height: 1.4; margin: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-cabecalho p { font-size: 15px; line-height: 1.5; color: #526580; margin: 6px 0 0; }
+.portal-menu-layout .aluno-area .portal-inicio h2 { margin: 0; font-size: 17px; line-height: 1.5; font-weight: 600; }
+.portal-inicio-indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.portal-menu-layout .aluno-area .portal-inicio-indicador {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: 154px; padding: 20px 16px; color: #0b203a;
+  text-align: center; background: #fff; border: 1px solid #dce4f0;
+  border-radius: 14px; box-shadow: 0 3px 10px #102b500a; text-decoration: none;
+}
+.portal-menu-layout .aluno-area .portal-inicio-indicador h2 {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 14px; font-weight: 500; min-height: 30px;
+}
+.portal-inicio-indicador h2 svg { width: 28px; height: 28px; flex-shrink: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-indicador > strong { font-size: 36px; font-weight: 600; line-height: 1.2; margin: 12px 0 6px; }
+.portal-menu-layout .aluno-area .portal-inicio-indicador p { font-size: 12px; color: #526580; margin: 0; line-height: 1.5; }
+.portal-inicio-colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 26px; align-items: stretch; }
+.portal-menu-layout .aluno-area .portal-inicio-painel { border: 1px solid #dce4f0; border-radius: 14px; background: #fff; min-width: 0; overflow: hidden; }
+.portal-inicio-painel > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px 20px; background: #17293f; color: #fff; }
+.portal-menu-layout .aluno-area .portal-inicio-painel > header h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.portal-inicio-painel > header h2 svg { width: 26px; height: 26px; flex-shrink: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-painel > header a { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.portal-inicio-painel-corpo { padding: 4px 20px; }
+.portal-menu-layout .aluno-area .portal-inicio-lista > a { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 74px; padding: 16px 0; border-bottom: 1px solid #e6ebf4; color: #0b203a; text-decoration: none; }
+.portal-inicio-lista > a:last-child { border-bottom: 0 !important; }
+.portal-inicio-identificacao { flex: 1; min-width: 100px; overflow-wrap: anywhere; }
+.portal-menu-layout .aluno-area .portal-inicio-lista strong { display: block; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.portal-menu-layout .aluno-area .portal-inicio-lista small { display: block; font-size: 12px; color: #526580; line-height: 1.5; }
+.portal-inicio-sigla { display: grid; place-items: center; width: 54px; min-height: 54px; padding: 6px; border-radius: 10px; background: #edf2f9; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.portal-inicio-posicao { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #edf2f9; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-contagem { margin-left: auto; border-radius: 20px; padding: 7px 10px; background: #ffe1e5; color: #bc0010; font-size: 11px; font-weight: 500; white-space: nowrap; }
+.portal-menu-layout .aluno-area .portal-inicio-vazio { margin: 0; padding: 24px 0; color: #526580; font-size: 14px; line-height: 1.6; }
+.portal-menu-layout .aluno-area a.portal-inicio-alerta { display: flex; align-items: center; gap: 18px; margin-top: 26px; padding: 20px; border: 1px solid #ed0011; border-radius: 14px; background: #fff0f2; color: #bc0010; text-decoration: none; }
+.portal-inicio-alerta > svg { flex-shrink: 0; }
+.portal-inicio-alerta > div { flex: 1; min-width: 0; }
+.portal-menu-layout .aluno-area .portal-inicio-alerta strong { font-size: 17px; font-weight: 600; }
+.portal-menu-layout .aluno-area .portal-inicio-alerta p { font-size: 14px; color: #0b203a; margin: 5px 0 0; line-height: 1.5; }
+.portal-inicio-alerta > span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+.portal-inicio-acessos { margin-top: 28px; }
+.portal-inicio-acessos nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.portal-menu-layout .aluno-area .portal-inicio-acessos a { display: flex; align-items: center; gap: 12px; padding: 18px 16px; min-height: 72px; min-width: 0; border: 1px solid #dce4f0; border-radius: 12px; background: #fff; color: #0b203a; font-size: 14px; text-decoration: none; }
+.portal-inicio-acessos a > svg:first-child { width: 26px; height: 26px; flex-shrink: 0; color: #ed0011; }
+.portal-inicio-acessos a > svg:last-child { width: 18px; height: 18px; margin-left: auto; flex-shrink: 0; }
+.portal-inicio a:focus-visible { outline: 2px solid #1f64ae; outline-offset: 3px; }
+.portal-menu-layout .aluno-area .portal-inicio-indicador:hover,
+.portal-menu-layout .aluno-area .portal-inicio-acessos a:hover { border-color: #9bafcd; background: #f2f6fd; }
+.portal-menu-layout .aluno-area .portal-inicio-curso { font-size: 17px; font-weight: 600; line-height: 1.5; margin: 22px 0; overflow-wrap: anywhere; }
+.portal-inicio-dados { margin: 0 0 22px; }
+.portal-inicio-dados > div { display: grid; grid-template-columns: 80px 1fr; gap: 14px; margin-top: 14px; font-size: 14px; }
+.portal-inicio-dados dt { color: #526580; }
+.portal-inicio-dados dd { margin: 0; overflow-wrap: anywhere; }
+.portal-inicio-frequencia { display: flex; align-items: center; gap: 24px; padding: 22px 0; }
+.portal-inicio-circulo { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: conic-gradient(#ed0011 var(--presenca), #e9edf4 0); flex-shrink: 0; }
+.portal-inicio-circulo > span { display: grid; place-items: center; width: 88px; height: 88px; background: #fff; border-radius: 50%; font-size: 23px; font-weight: 600; }
+.portal-menu-layout .aluno-area .portal-inicio-frequencia strong { font-size: 16px; font-weight: 600; }
+.portal-menu-layout .aluno-area .portal-inicio-frequencia p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #526580; }
+.portal-inicio-banner { display: flex; position: relative; width: 100%; height: 240px; margin: 0 0 26px; border-radius: 14px; overflow: hidden; background: #edf2f6; }
+.portal-banner-mensagem { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; width: 44%; padding: 24px 32px; background: linear-gradient(110deg, #eef2f6, #eef2f6 80%, #eef2f6e6); }
+.portal-menu-layout .aluno-area .portal-banner-mensagem p { margin: 0; color: #102536; font-size: clamp(20px, 2vw, 30px); font-weight: 700; line-height: 1.35; }
+.portal-banner-mensagem > span { width: 44px; height: 4px; margin-top: 18px; border-radius: 4px; background: #ed0011; }
+.portal-banner-foto { position: relative; flex: 1; overflow: hidden; }
+.portal-banner-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, #eef2f6, transparent 20%); }
+.portal-banner-foto img { position: absolute; right: 0; display: block; width: 190%; max-width: none; height: 100%; object-fit: cover; object-position: right center; }
+@media (max-width: 700px) {
+  .portal-inicio-banner { height: 150px; }
+  .portal-banner-mensagem { width: 62%; padding: 18px; }
+  .portal-menu-layout .aluno-area .portal-banner-mensagem p { font-size: 18px; }
+  .portal-banner-mensagem > span { width: 32px; margin-top: 12px; }
+}
+.portal-menu-layout .aluno-area .portal-inicio > [role="status"],
+.portal-menu-layout .aluno-area .portal-inicio > [role="alert"] { background: #fff; padding: 24px; border: 1px solid #dce4f0; border-radius: 14px; font-size: 14px; }
+@media (max-width: 1200px) {
+  .portal-inicio-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-inicio-colunas { grid-template-columns: 1fr; }
+  .portal-inicio-acessos nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .portal-menu-layout .aluno-area:has(> .portal-inicio) { padding: 24px 16px 32px; }
+  .portal-menu-layout .aluno-area .portal-inicio h1 { font-size: 24px; }
+  .portal-menu-layout .aluno-area .portal-inicio-cabecalho p { font-size: 14px; }
+  .portal-inicio-indicadores { gap: 12px; }
+  .portal-menu-layout .aluno-area .portal-inicio-indicador { padding: 16px 10px; min-height: 150px; }
+  .portal-menu-layout .aluno-area .portal-inicio-indicador h2 { flex-direction: column; gap: 8px; font-size: 12px; }
+  .portal-menu-layout .aluno-area .portal-inicio-indicador > strong { font-size: 30px; }
+  .portal-menu-layout .aluno-area .portal-inicio-indicador p { font-size: 11px; }
+  .portal-inicio-colunas { margin-top: 20px; gap: 20px; }
+  .portal-inicio-painel > header { padding: 16px; }
+  .portal-menu-layout .aluno-area .portal-inicio-painel > header h2 { font-size: 16px; }
+  .portal-inicio-painel-corpo { padding: 4px 16px; }
+  .portal-menu-layout .aluno-area a.portal-inicio-alerta { flex-wrap: wrap; gap: 12px; padding: 16px; margin-top: 20px; }
+  .portal-inicio-alerta > div { min-width: 180px; }
+  .portal-inicio-alerta > span { margin-left: 44px; }
+  .portal-menu-layout .aluno-area .portal-inicio-alerta p { font-size: 13px; }
+  .portal-inicio-acessos nav { gap: 12px; }
+  .portal-menu-layout .aluno-area .portal-inicio-acessos a { padding: 14px 12px; gap: 8px; font-size: 12px; }
+  .portal-inicio-acessos a > svg:first-child { width: 22px; height: 22px; }
+  .portal-inicio-acessos a > svg:last-child { display: none; }
+  .portal-inicio-frequencia { gap: 16px; flex-wrap: wrap; }
+}

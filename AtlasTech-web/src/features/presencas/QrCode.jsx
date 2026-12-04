@@ -1,120 +1,65 @@
 import { useEffect, useState } from "react";
-import { QRCodeCanvas } from "qrcode.react";
-import { useConsulta } from "../shared/useConsulta.js";
-import { Consulta } from "../shared/UI.jsx";
-
+import { QRCodeSVG } from "qrcode.react";
 import { enviar } from "../../services/api.js";
+import { Header } from "../professor/UI.jsx";
+import { Icon } from "../aluno/Visual.jsx";
+import "./qrcode.css";
+
 export default function QrCode() {
-  const q = useConsulta("/aulas");
-  const [aula, setAula] = useState("");
-  const [totem, setTotem] = useState("Portaria");
-  const [ativo, setAtivo] = useState(false);
   const [codigo, setCodigo] = useState(null);
   const [erro, setErro] = useState("");
-  const [restante, setRestante] = useState(0);
-  useEffect(() => {
-    if (!ativo || !aula) return undefined;
-    let cancelado = false;
-    let timer;
-    async function gerar() {
-      try {
-        const r = await enviar("/qrcode", { aulaId: Number(aula), totem });
-        if (cancelado) return;
-        setCodigo(r);
-        setErro("");
-        timer = setTimeout(
-          gerar,
-          Math.max(500, new Date(r.expiraEm).getTime() - Date.now()),
-        );
-      } catch (e) {
-        if (!cancelado) {
-          setCodigo(null);
-          setErro(e.message);
-          timer = setTimeout(gerar, 5000);
-        }
-      }
-    }
-    gerar();
-    return () => {
-      cancelado = true;
-      clearTimeout(timer);
-    };
-  }, [ativo, aula, totem]);
+  const [gerando, setGerando] = useState(false);
+  const [agora, setAgora] = useState(Date.now);
   useEffect(() => {
     if (!codigo) return undefined;
-    function atualizar() {
-      setRestante(
-        Math.max(
-          0,
-          Math.ceil((new Date(codigo.expiraEm).getTime() - Date.now()) / 1000),
-        ),
-      );
-    }
-    const timer = setInterval(atualizar, 250);
+    const timer = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [codigo]);
-  return (
-    <>
-      <h1>QR Code de entrada</h1>
-      <p>
-        Código renovado automaticamente a cada 30 segundos. Selecione a aula
-        correspondente à turma/turno.
-      </p>
-      <Consulta consulta={q}>
-        {(d) => (
-          <label>
-            Aula
-            <select
-              value={aula}
-              disabled={ativo}
-              onChange={(e) => {
-                setCodigo(null);
-                setAula(e.target.value);
-              }}
-            >
-              <option value="">Selecione</option>
-              {Array.isArray(d) &&
-                d
-                  .filter((a) => !a.cancelada && !a.frequenciaFechada)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      Turma {a.turmaId} · {a.inicio}–{a.fim}
-                    </option>
-                  ))}
-            </select>
-          </label>
-        )}
-      </Consulta>
-      <label>
-        Totem
-        <input
-          value={totem}
-          maxLength={80}
-          disabled={ativo}
-          onChange={(e) => {
-            setCodigo(null);
-            setTotem(e.target.value);
-          }}
-        />
-      </label>
-      <button
-        disabled={!aula || !totem.trim()}
-        onClick={() => {
-          setCodigo(null);
-          setAtivo((v) => !v);
-        }}
-      >
-        {ativo ? "Parar exibição" : "Iniciar exibição"}
-      </button>
-      {erro && <p role="alert">{erro}</p>}
-      {codigo && restante > 0 && (
-        <section className="cartao qr">
-          <QRCodeCanvas value={codigo.token} size={240} />
-          <p>
-            Validade: {restante}s · Unidade {codigo.unidade}
-          </p>
-        </section>
-      )}
-    </>
-  );
+  const restante = codigo ? Math.max(0, Math.ceil((new Date(codigo.expiraEm).getTime() - agora) / 1000)) : 0;
+  const ativo = Boolean(codigo && restante > 0);
+  const tempo = `${String(Math.floor(restante / 60)).padStart(2, "0")}:${String(restante % 60).padStart(2, "0")}`;
+  async function gerar() {
+    setGerando(true);
+    setErro("");
+    try {
+      const r = await enviar("/qrcode/geral", {});
+      if (!r?.token || !Number.isFinite(new Date(r.expiraEm).getTime()) || new Date(r.expiraEm).getTime() <= Date.now())
+        throw new Error("Não foi possível gerar um QR Code válido. Tente novamente.");
+      setAgora(Date.now());
+      setCodigo(r);
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setGerando(false);
+    }
+  }
+  return <div className="gestor-qr-pagina">
+    <Header titulo="Gerar QR Code" subtitulo="Sistema de Gestão de Atrasos e Registro de Presença" />
+    <div className="gestor-qr-grade">
+      <section className="gestor-qr-instrucoes" aria-labelledby="qr-registro-titulo">
+        <span className="gestor-qr-traco" aria-hidden="true" />
+        <h2 id="qr-registro-titulo">Registro de presença</h2>
+        <p>Gere um QR Code geral para que todos os alunos possam registrar sua presença.</p>
+        <ol>
+          <li><span>01</span><div><h3>Um código para todos</h3><p>O mesmo QR Code pode ser utilizado por todos os alunos da escola.</p></div></li>
+          <li><span>02</span><div><h3>Validade de 15 minutos</h3><p>Após esse período, será necessário gerar um novo código.</p></div></li>
+          <li><span>03</span><div><h3>Registro individual</h3><p>Cada aluno deve se identificar para registrar sua própria presença.</p></div></li>
+        </ol>
+      </section>
+      <section className="gestor-qr-cartao" aria-labelledby="qr-geral-titulo">
+        <header><div><h2 id="qr-geral-titulo">QR Code geral</h2><p>Disponível para todos os alunos</p></div><span className={ativo ? "gestor-qr-status ativo" : "gestor-qr-status"}>{ativo ? "Ativo" : codigo ? "Expirado" : "Aguardando"}</span></header>
+        <div className="gestor-qr-corpo">
+          {ativo ? <>
+            <div className="gestor-qr-codigo"><QRCodeSVG value={codigo.token} size={320} marginSize={4} level="M" boostLevel={false} title="QR Code geral para registro de presença" /></div>
+            <h3>QR Code gerado!</h3><p className="gestor-qr-identificador">Código: {codigo.codigo}</p>
+          </> : <div className="gestor-qr-vazio"><Icon nome="qr" size={96} /><h3>{codigo ? "QR Code expirado" : "Pronto para gerar"}</h3><p>{codigo ? "Gere um novo código para continuar os registros." : "Clique abaixo para disponibilizar o código na entrada."}</p></div>}
+          <div className="gestor-qr-tempo"><span>Tempo restante</span><strong role="timer" aria-label={ativo ? `Tempo restante: ${tempo}` : "Código inativo"}>{tempo}</strong><small>Validade de 15 minutos</small></div>
+          {erro && <p className="gestor-qr-erro" role="alert">{erro}</p>}
+          <button type="button" disabled={gerando} onClick={gerar}>{gerando ? "Gerando QR Code…" : codigo ? "Gerar novo QR Code" : "Gerar QR Code"}</button>
+          {gerando && <p className="gestor-qr-aviso" role="status">Gerando código de presença…</p>}
+        </div>
+      </section>
+    </div>
+  </div>;
 }
+

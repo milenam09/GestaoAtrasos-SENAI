@@ -64,6 +64,8 @@ public class UsuarioController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Atualizar(int id, AtualizarUsuarioDTO dados)
     {
+        if (dados.Senha is { Length: > 0 } && string.IsNullOrWhiteSpace(dados.Senha))
+            return BadRequest(new { mensagem = "A nova senha não pode conter apenas espaços." });
         var usuario = await _context.Usuarios.FindAsync(id);
         if (usuario == null)
             return NotFound("Usuário não encontrado.");
