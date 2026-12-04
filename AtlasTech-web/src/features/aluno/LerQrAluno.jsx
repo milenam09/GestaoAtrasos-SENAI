@@ -1,18 +1,44 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { enviar } from "../../services/api.js";
 import { Cabecalho, Icon } from "./Visual.jsx";
 import { useFluxoAtraso } from "./useFluxoAtraso.js";
+import { linkChegada, rotaChegada, tokenLido } from "./qrChegada.js";
 export default function LerQrAluno() {
   const [camera, setCamera] = useState(false);
   const [erro, setErro] = useState("");
-  const [validando, setValidando] = useState(false);
+  const { hash } = useLocation();
+  const token = new URLSearchParams(hash.slice(1)).get("qr");
+  const validando = Boolean(token);
+  const requisicao = useRef(null);
   const navigate = useNavigate();
   const { iniciar, limpar } = useFluxoAtraso();
   useEffect(() => { limpar(); }, [limpar]);
   useEffect(() => {
-    if (!camera) return undefined;
+    if (!token) {
+      requisicao.current = null;
+      return;
+    }
+    let ativo = true;
+    if (requisicao.current?.token !== token) {
+      requisicao.current = { token, resultado: enviar("/chegadas", { token, motivo: "" }) };
+    }
+    requisicao.current.resultado
+      .then((registro) => {
+        if (!ativo) return;
+        iniciar(registro);
+        navigate("/aluno/registrar-atraso", { replace: true });
+      })
+      .catch((e) => {
+        if (!ativo) return;
+        setErro(e.message);
+        navigate(rotaChegada, { replace: true });
+      });
+    return () => { ativo = false; };
+  }, [token, navigate, iniciar]);
+  useEffect(() => {
+    if (!camera || validando) return undefined;
     let ativo = true;
     let processado = false;
     let iniciou = false;
@@ -24,31 +50,18 @@ export default function LerQrAluno() {
     const start = leitor
       .start(
         { facingMode: "environment" },
-        {
-          fps: 12,
-          videoConstraints: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-        },
-        async (token) => {
+        { fps: 12 },
+        (valor) => {
           if (!ativo || processado) return;
-          processado = true;
-          setValidando(true);
-          try {
-            const registro = await enviar("/chegadas", { token, motivo: "" });
-            if (ativo) {
-              iniciar(registro);
-              navigate("/aluno/registrar-atraso", { replace: true });
-            }
-          } catch (e) {
-            if (ativo) {
-              setErro(e.message);
-              setValidando(false);
-              setCamera(false);
-            }
+          const lido = tokenLido(valor);
+          if (!lido) {
+            setErro("Leia o QR Code de entrada disponibilizado pela escola.");
+            return;
           }
+          processado = true;
+          setErro("");
+          setCamera(false);
+          navigate({ pathname: rotaChegada, hash: linkChegada(lido).hash }, { replace: true });
         },
         () => {},
       )
@@ -79,7 +92,7 @@ export default function LerQrAluno() {
         }
       });
     };
-  }, [camera, navigate, iniciar]);
+  }, [camera, validando, navigate]);
   return (
     <div className="aluno-leitor aluno-tela-padrao">
       <Cabecalho
@@ -116,16 +129,16 @@ export default function LerQrAluno() {
             </div>
           )}
         </div>
-        {camera && <p className="aluno-camera-status" role="status">{validando ? "QR Code reconhecido. Validando sua entrada…" : "Câmera ligada. Enquadre o QR Code inteiro e mantenha o celular parado por alguns instantes."}</p>}
+        {(camera || validando) && <p className="aluno-camera-status" role="status">{validando ? "QR Code reconhecido. Validando sua entrada…" : "Câmera ligada. Enquadre o QR Code inteiro e mantenha o celular parado por alguns instantes."}</p>}
         <button
           className="aluno-camera-botao"
+          disabled={validando}
           onClick={() => {
             if (!window.isSecureContext) {
               setErro("Para usar a câmera no celular, abra o sistema pelo endereço HTTPS fornecido pela escola.");
               return;
             }
             setErro("");
-            setValidando(false);
             setCamera((v) => !v);
           }}
         >

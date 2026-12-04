@@ -26,8 +26,8 @@ import { useAuth, inicioPerfil } from "./features/auth/useAuth.js";
 import Login from "./features/auth/Login.jsx";
 
 import Presencas from "./features/presencas/Presencas.jsx";
+import QrCode from "./features/presencas/QrCode.jsx";
 const Chegada = lazy(() => import("./features/aluno/LerQrAluno.jsx"));
-const QrCode = lazy(() => import("./features/presencas/QrCode.jsx"));
 
 import Documentos from "./features/atendimentos/Documentos.jsx";
 import Aulas from "./features/turmas/Aulas.jsx";

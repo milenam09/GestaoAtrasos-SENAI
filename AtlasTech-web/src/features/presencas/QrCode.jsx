@@ -3,6 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { enviar } from "../../services/api.js";
 import { Header } from "../professor/UI.jsx";
 import { Icon } from "../aluno/Visual.jsx";
+import { conteudoQrChegada } from "../aluno/qrChegada.js";
 import "./qrcode.css";
 
 export default function QrCode() {
@@ -23,10 +24,16 @@ export default function QrCode() {
     setErro("");
     try {
       const r = await enviar("/qrcode/geral", {});
-      if (!r?.token || !Number.isFinite(new Date(r.expiraEm).getTime()) || new Date(r.expiraEm).getTime() <= Date.now())
+      if (typeof r?.token !== "string" || !r.token || !Number.isFinite(new Date(r.expiraEm).getTime()) || new Date(r.expiraEm).getTime() <= Date.now())
         throw new Error("Não foi possível gerar um QR Code válido. Tente novamente.");
+      let conteudo;
+      try {
+        conteudo = conteudoQrChegada(r.token);
+      } catch {
+        throw new Error("O endereço do portal para o QR Code está inválido. Confira a configuração do sistema.");
+      }
       setAgora(Date.now());
-      setCodigo(r);
+      setCodigo({ ...r, conteudo });
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -50,7 +57,7 @@ export default function QrCode() {
         <header><div><h2 id="qr-geral-titulo">QR Code geral</h2><p>Disponível para todos os alunos</p></div><span className={ativo ? "gestor-qr-status ativo" : "gestor-qr-status"}>{ativo ? "Ativo" : codigo ? "Expirado" : "Aguardando"}</span></header>
         <div className="gestor-qr-corpo">
           {ativo ? <>
-            <div className="gestor-qr-codigo"><QRCodeSVG value={codigo.token} size={320} marginSize={4} level="M" boostLevel={false} title="QR Code geral para registro de presença" /></div>
+            <div className="gestor-qr-codigo"><QRCodeSVG value={codigo.conteudo} size={320} marginSize={4} level="M" boostLevel={false} title="QR Code geral para registro de presença" /></div>
             <h3>QR Code gerado!</h3><p className="gestor-qr-identificador">Código: {codigo.codigo}</p>
           </> : <div className="gestor-qr-vazio"><Icon nome="qr" size={96} /><h3>{codigo ? "QR Code expirado" : "Pronto para gerar"}</h3><p>{codigo ? "Gere um novo código para continuar os registros." : "Clique abaixo para disponibilizar o código na entrada."}</p></div>}
           <div className="gestor-qr-tempo"><span>Tempo restante</span><strong role="timer" aria-label={ativo ? `Tempo restante: ${tempo}` : "Código inativo"}>{tempo}</strong><small>Validade de 15 minutos</small></div>

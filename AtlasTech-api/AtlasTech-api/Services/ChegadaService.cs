@@ -77,7 +77,7 @@ public class ChegadaService(GestaoAtrasoContext db, AcessoService acesso, Recorr
             throw new RegraException(400, "QR Code inválido.");
         await using var tx = await db.Database.BeginTransactionAsync();
         var hash = Hash(token);
-        var sessao = await db.SessoesQrCode.AsNoTracking().SingleOrDefaultAsync(s => s.TokenHash == hash) ?? throw new RegraException(400, "QR Code adulterado ou desconhecido.");
+        var sessao = await db.SessoesQrCode.AsNoTracking().SingleOrDefaultAsync(s => s.TokenHash == hash) ?? throw new RegraException(400, "QR Code não reconhecido. Use um código novo gerado pela gestão no mesmo ambiente.");
         await TravaBanco.Recurso(db, $"qr:{sessao.AulaId}:{sessao.Totem}");
         sessao = await db.SessoesQrCode.AsNoTracking().SingleAsync(s => s.Id == sessao.Id);
         if (sessao.Revogado || sessao.ExpiraEm <= tempo.GetUtcNow())

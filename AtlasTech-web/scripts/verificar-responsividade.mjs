@@ -24,7 +24,7 @@ for(const width of [320,390,768,844]){
  const page=await browser.newPage({viewport:{width,height:width===844?390:844},isMobile:true,hasTouch:true});let role='Aluno';
  page.on('pageerror',e=>errors.push(width+': '+e.message));
  await page.addInitScript(()=>sessionStorage.setItem('atlas-token','x.'+btoa(JSON.stringify({exp:9999999999}))+'.x'));
- await page.route('**/node_modules/.vite/deps/html5-qrcode.js*',r=>r.fulfill({contentType:'application/javascript',body:`export class Html5Qrcode{async start(a,b,success){this.timer=setTimeout(()=>success('qr-teste'),100)}async stop(){clearTimeout(this.timer)}clear(){}}`}));
+ await page.route('**/node_modules/.vite/deps*/html5-qrcode.js*',r=>r.fulfill({contentType:'application/javascript',body:`export const Html5QrcodeSupportedFormats={QR_CODE:0}; export class Html5Qrcode{async start(a,b,success){this.timer=setTimeout(()=>success('qr:teste'),100)}async stop(){clearTimeout(this.timer)}clear(){}}`}));
  await page.route('**/api/**',async route=>{const p=new URL(route.request().url()).pathname.replace('/api','');let d=[];
   if(p==='/sessao'&&role==='Visitante')return route.fulfill({status:401,json:{mensagem:'Sessão não autenticada'}});
   if(p==='/sessao')d={...perfilDados,perfil:role};
