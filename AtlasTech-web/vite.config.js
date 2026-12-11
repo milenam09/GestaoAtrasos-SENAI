@@ -5,10 +5,19 @@ import { resolve } from "node:path";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const mobile = mode === "mobile";
+  const hostQr = mode === "production" ? "" : loadEnv("mobile", process.cwd(), "").MOBILE_HOST;
   if (mobile && (!env.MOBILE_HOST || !env.MOBILE_HTTPS_CERT || !env.MOBILE_HTTPS_KEY))
     throw new Error("Prepare o HTTPS local com scripts/preparar-https-local.ps1 antes de executar dev:mobile.");
   return {
+    define: {
+      "import.meta.env.VITE_QR_ORIGIN": JSON.stringify(
+        env.VITE_QR_ORIGIN || (hostQr ? `https://${hostQr}:5174` : ""),
+      ),
+    },
     plugins: [react()],
+    optimizeDeps: {
+      include: ["qrcode.react", "html5-qrcode"],
+    },
     server: {
       ...(mobile ? {
         host: env.MOBILE_HOST,

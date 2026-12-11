@@ -59,7 +59,7 @@ export default function FormularioAtraso() {
               await api("/documentos", { method: "POST", body: f });
             }
             limpar();
-            navigate("/aluno/presencas", { replace: true });
+            navigate("/aluno/inicio", { replace: true });
           } catch (error) {
             setErro(error.message);
           } finally {

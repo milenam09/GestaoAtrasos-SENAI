@@ -1,4 +1,5 @@
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { rotaChegada } from "../aluno/qrChegada.js";
 import { useAuth, inicioPerfil } from "./useAuth.js";
 import { Campo, CampoSenha, Formulario } from "../shared/UI.jsx";
 
@@ -6,10 +7,15 @@ import logo from "../../assets/logosenai.jpg";
 export default function Login() {
   const auth = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const destino = (usuario) =>
+    usuario.perfil === "Aluno" && new URLSearchParams(state?.qrChegada?.slice(1)).has("qr")
+      ? { pathname: rotaChegada, hash: state.qrChegada }
+      : `${inicioPerfil(usuario.perfil)}/inicio`;
   if (auth.carregando) return <p>Validando sessão…</p>;
   if (auth.usuario)
     return (
-      <Navigate to={`${inicioPerfil(auth.usuario.perfil)}/inicio`} replace />
+      <Navigate to={destino(auth.usuario)} replace />
     );
   return (
     <main className="login-real">
@@ -21,7 +27,7 @@ export default function Login() {
           texto="Entrar"
           salvar={async (f) => {
             const u = await auth.entrar(f.get("email"), f.get("senha"));
-            navigate(`${inicioPerfil(u.perfil)}/inicio`, { replace: true });
+            navigate(destino(u), { replace: true });
           }}
         >
           <Campo

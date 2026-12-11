@@ -1,6 +1,7 @@
 import { Context, useAuth, inicioPerfil } from "./useAuth.js";
 import { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { rotaChegada } from "../aluno/qrChegada.js";
 import { api, enviar, tokenAtual } from "../../services/api.js";
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -67,8 +68,12 @@ export function AuthProvider({ children }) {
 }
 export function ProtectedRoute({ perfis }) {
   const { usuario, carregando } = useAuth();
+  const { pathname, hash } = useLocation();
   if (carregando) return <p role="status">Validando sessão…</p>;
-  if (!usuario) return <Navigate to="/login" replace />;
+  if (!usuario) {
+    const state = pathname === rotaChegada && hash ? { qrChegada: hash } : null;
+    return <Navigate to="/login" replace state={state} />;
+  }
   if (!perfis.includes(usuario.perfil))
     return <Navigate to={`${inicioPerfil(usuario.perfil)}/inicio`} replace />;
   return <Outlet />;
