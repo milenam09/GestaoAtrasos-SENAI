@@ -1,8 +1,11 @@
 const BASE = (import.meta.env?.VITE_API_URL || "/api").replace(/\/+$/, "");
+import { TOKEN_DEMO, consultarDemo } from "./demonstracao.js";
 export function tokenAtual() {
   return sessionStorage.getItem("atlas-token");
 }
 export async function api(path, options = {}) {
+  if (tokenAtual()?.startsWith(TOKEN_DEMO))
+    return consultarDemo(path, options, tokenAtual().slice(TOKEN_DEMO.length));
   const headers = new Headers(options.headers);
   const token = tokenAtual();
   if (token) headers.set("Authorization", `Bearer ${token}`);

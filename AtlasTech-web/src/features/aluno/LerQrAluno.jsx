@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
-import { enviar } from "../../services/api.js";
+import { enviar, tokenAtual } from "../../services/api.js";
+import { TOKEN_DEMO } from "../../services/demonstracao.js";
 import { Cabecalho, Icon } from "./Visual.jsx";
 import { useFluxoAtraso } from "./useFluxoAtraso.js";
 export default function LerQrAluno() {
@@ -55,11 +56,14 @@ export default function LerQrAluno() {
       .then(() => {
         iniciou = true;
       })
-      .catch(() => {
+      .catch((error) => {
         if (ativo) {
-          setErro(
-            "Não foi possível acessar a câmera. Confira a permissão e utilize HTTPS no celular.",
-          );
+          const detalhe = String(error?.name || error);
+          setErro(/NotAllowed|PermissionDenied|Permission denied/i.test(detalhe)
+            ? "A câmera foi bloqueada. Permita o acesso à câmera nas configurações deste site e toque em Abrir câmera novamente."
+            : /NotFound|DevicesNotFound/i.test(detalhe)
+              ? "Nenhuma câmera foi encontrada. Abra o link no navegador do celular."
+              : "Não foi possível abrir a câmera. Feche outros aplicativos que usam a câmera e abra este link no Safari ou Chrome por HTTPS.");
           setCamera(false);
         }
       });
@@ -87,6 +91,7 @@ export default function LerQrAluno() {
         subtitulo="Leia o QR Code da entrada para continuar e informar o motivo do seu atraso."
       />
       <section className="aluno-leitor-quadro">
+        {tokenAtual()?.startsWith(TOKEN_DEMO) && <p className="aluno-info">Para testar, abra o perfil Gestor em outra tela e gere um QR Code na demonstração. Leia esse código aqui como Aluno. O registro é fictício e fica somente nesta página.</p>}
         <QrDecorativo />
         <h2>Escaneie o QR Code</h2>
         <p className="aluno-leitor-instrucao">
