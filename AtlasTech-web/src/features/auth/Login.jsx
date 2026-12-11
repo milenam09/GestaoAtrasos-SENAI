@@ -41,15 +41,6 @@ export default function Login() {
             autoComplete="current-password"
           />
         </Formulario>
-        <div className="login-demonstracao">
-          <p>Explorar com dados fictícios</p>
-          <div>
-            {[["Aluno", "Aluno"], ["Professor", "Professor"], ["Coordenação", "Gestor"]].map(([perfil, rotulo]) => <button key={perfil} type="button" onClick={() => {
-              const u = auth.demonstrar(perfil);
-              navigate(`${inicioPerfil(u.perfil)}/inicio`, { replace: true });
-            }}>{rotulo}</button>)}
-          </div>
-        </div>
       </section>
     </main>
   );

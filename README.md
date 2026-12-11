@@ -58,6 +58,10 @@ npm run dev
 
 ## Primeiro uso
 
+Para preencher o banco configurado com dados fictícios persistentes, execute `./scripts/Inserir-DadosFicticios.ps1`. O comando solicita a senha das novas contas e cria 12 alunos, um professor, um gestor, três turmas, matrículas, agenda de aulas, presenças e acolhimentos com histórico. Use `aluno@exemplo.test`, `professor@exemplo.test` ou `gestor@exemplo.test` no login normal. Não há acesso sem senha nem modo de demonstração. A carga pode ser repetida sem duplicar os registros ou substituir senhas existentes. Os dados ficam no SQL Server e os recursos continuam usando a API real.
+
+A agenda fictícia abrange 14 dias anteriores e 14 posteriores à carga, das 07:30 às 23:59, para permitir testes do QR durante o dia. O dia atual começa sem presenças para testar a leitura. Para uso escolar, ajuste essa agenda aos horários e dias letivos reais.
+
 1. Entre como administrador e cadastre contas de Aluno, Professor, AQV e Coordenação.
 2. Cadastre turmas, vincule professores e crie matrículas.
 3. Cadastre os dias letivos e horários reais na agenda. Não cadastre feriados; cancele aulas sem frequência antes de coletar presença.

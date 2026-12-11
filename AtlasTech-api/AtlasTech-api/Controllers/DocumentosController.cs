@@ -18,7 +18,10 @@ public class DocumentosController(GestaoAtrasoContext db, AcessoService acesso, 
         var ids = acesso.Presencas(User).Select(p => p.Id);
         var id = AcessoService.Id(User);
         var sigilo = AcessoService.Sigilo(User);
-        return Ok(await db.Documentos.AsNoTracking().Where(d => ids.Contains(d.PresencaId) && (sigilo || (!d.Sigiloso && d.EnviadoPorId == id))).OrderByDescending(d => d.EnviadoEm).Skip((pagina - 1) * 50).Take(50).ToListAsync());
+        var consulta = db.Documentos.AsNoTracking().Where(d => ids.Contains(d.PresencaId) && (sigilo || (!d.Sigiloso && d.EnviadoPorId == id)));
+        var total = await consulta.CountAsync();
+        var items = await consulta.OrderByDescending(d => d.EnviadoEm).ThenBy(d => d.Id).Skip((pagina - 1) * 50).Take(50).ToListAsync();
+        return Ok(new { items, total, pagina, tamanhoPagina = 50 });
     }
 
     [HttpPost("documentos"), RequestSizeLimit(6 * 1024 * 1024)]

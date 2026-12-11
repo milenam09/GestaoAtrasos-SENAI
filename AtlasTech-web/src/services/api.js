@@ -1,14 +1,19 @@
 const BASE = (import.meta.env?.VITE_API_URL || "/api").replace(/\/+$/, "");
-import { TOKEN_DEMO, consultarDemo } from "./demonstracao.js";
 export function tokenAtual() {
-  return sessionStorage.getItem("atlas-token");
+  const token = sessionStorage.getItem("atlas-token");
+  // Descarta sessões antigas e valores que não podem ser enviados como JWT.
+  // A assinatura e a validade continuam sendo verificadas pela API.
+  if (token && !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) {
+    sessionStorage.removeItem("atlas-token");
+    return null;
+  }
+  return token;
 }
 export async function api(path, options = {}) {
-  if (tokenAtual()?.startsWith(TOKEN_DEMO))
-    return consultarDemo(path, options, tokenAtual().slice(TOKEN_DEMO.length));
   const headers = new Headers(options.headers);
   const token = tokenAtual();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (/^\/login(?:\?|$)/i.test(path)) headers.delete("Authorization");
+  else if (token) headers.set("Authorization", `Bearer ${token}`);
   if (options.body && !(options.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   const r = await fetch(`${BASE}${path}`, { ...options, headers });
@@ -25,10 +30,10 @@ export async function api(path, options = {}) {
       const d = JSON.parse(text);
       message =
         d.mensagem ||
-        d.title ||
         Object.values(d.errors || {})
           .flat()
           .join(" ") ||
+        d.title ||
         "Falha na operação.";
     } catch {
       if (text.includes("<html"))

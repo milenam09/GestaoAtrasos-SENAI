@@ -2,7 +2,6 @@ import { Context, useAuth, inicioPerfil } from "./useAuth.js";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { api, enviar, tokenAtual } from "../../services/api.js";
-import { TOKEN_DEMO, usuarioDemo } from "../../services/demonstracao.js";
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [carregando, setCarregando] = useState(() => Boolean(tokenAtual()));
@@ -28,7 +27,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
   useEffect(() => {
-    if (!usuario || tokenAtual()?.startsWith(TOKEN_DEMO)) return undefined;
+    if (!usuario) return undefined;
     const timer = setInterval(() => {
       try {
         const p = JSON.parse(
@@ -60,15 +59,8 @@ export function AuthProvider({ children }) {
   function sair() {
     window.dispatchEvent(new Event("atlas-logout"));
   }
-  function demonstrar(perfil) {
-    const u = usuarioDemo(perfil);
-    sessionStorage.setItem("atlas-token", TOKEN_DEMO + perfil);
-    setUsuario(u);
-    return u;
-  }
   return (
-    <Context.Provider value={{ usuario, carregando, entrar, sair, demonstrar }}>
-      {usuario && tokenAtual()?.startsWith(TOKEN_DEMO) && <aside className="aviso-demonstracao" role="status">Demonstração · Dados fictícios · Registros de teste ficam apenas nesta página até recarregar. <button type="button" onClick={sair}>Sair da demonstração</button></aside>}
+    <Context.Provider value={{ usuario, carregando, entrar, sair }}>
       {children}
     </Context.Provider>
   );
