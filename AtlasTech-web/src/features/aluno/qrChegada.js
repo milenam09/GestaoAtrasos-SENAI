@@ -15,14 +15,25 @@ export function conteudoQrChegada(token, origem = origemConfigurada || window.lo
   return url.href;
 }
 
-export function tokenLido(valor, origem = origemConfigurada || window.location.origin) {
+function tokenDeEntrada(valor) {
+  return typeof valor === "string" && valor.length <= 400 && /^qr:[A-Za-z0-9_:-]+$/.test(valor)
+    ? valor
+    : null;
+}
+
+export function tokenLido(valor) {
+  if (typeof valor !== "string") return null;
   valor = valor.trim();
-  if (valor.startsWith("qr:")) return valor;
+  if (valor.startsWith("qr:")) return tokenDeEntrada(valor);
   try {
     const url = new URL(valor);
-    const origemDoSistema = url.origin === window.location.origin || url.origin === new URL(origem).origin;
-    if (origemDoSistema && url.pathname === rotaChegada)
-      return new URLSearchParams(url.hash.slice(1)).get("qr");
+    // Gestor e aluno podem usar endereços diferentes (rede local ou túnel).
+    // Só extraímos o token; não abrimos o endereço contido no QR.
+    // A API atual valida o hash, a expiração, a revogação e a matrícula.
+    if (["https:", "http:"].includes(url.protocol) && url.pathname === rotaChegada) {
+      const tokens = new URLSearchParams(url.hash.slice(1)).getAll("qr");
+      if (tokens.length === 1) return tokenDeEntrada(tokens[0]);
+    }
   } catch {
     return null;
   }

@@ -55,7 +55,7 @@ export default function LerQrAluno() {
           if (!ativo || processado) return;
           const lido = tokenLido(valor);
           if (!lido) {
-            setErro("Leia o QR Code de entrada disponibilizado pela escola.");
+            setErro("Este QR Code não contém um código de entrada reconhecido. Gere um novo na tela Gerar QR Code do gestor e tente novamente.");
             return;
           }
           processado = true;
